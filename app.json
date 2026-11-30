@@ -15,6 +15,9 @@
     },
     "android": {
       "package": "com.bankcafe.app"
-    }
+    },
+    "plugins": [
+      "expo-sqlite"
+    ]
   }
 }
