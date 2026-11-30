@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "بن‌کافه",
-    "slug": "bankcafe",
+    "slug": "bencafe",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -18,6 +18,12 @@
     },
     "plugins": [
       "expo-sqlite"
-    ]
+    ],
+    "owner": "behnampornazaris-team",
+    "extra": {
+      "eas": {
+        "projectId": "e80b3656-281b-4a03-b8ca-7970073bcfc0"
+      }
+    }
   }
 }
