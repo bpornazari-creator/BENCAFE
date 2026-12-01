@@ -1,4 +1,5 @@
 import { I18nManager, Pressable, StyleSheet, Text } from 'react-native';
+import { useLanguage } from './language';
 
 export const color = {
   paper: '#100809',
@@ -11,9 +12,10 @@ export const color = {
 };
 
 export function Button({ label, hint, onPress, secondary, disabled, selected }) {
+  const { t } = useLanguage();
   return (
     <Pressable
-      accessibilityLabel={hint ?? label}
+      accessibilityLabel={t(hint ?? label)}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled, selected }}
       disabled={disabled}
@@ -24,17 +26,29 @@ export function Button({ label, hint, onPress, secondary, disabled, selected }) 
         (disabled || pressed) && styles.dim,
       ]}
     >
-      <Text style={styles.buttonText}>{label}</Text>
+      <Text style={styles.buttonText}>{t(label)}</Text>
     </Pressable>
   );
 }
 
+function useTextStyle() {
+  const { rtl } = useLanguage();
+  return {
+    textAlign: rtl === I18nManager.isRTL ? 'left' : 'right',
+    writingDirection: rtl ? 'rtl' : 'ltr',
+  };
+}
+
 export function Copy({ children, style }) {
-  return <Text style={[styles.copy, style]}>{children}</Text>;
+  const { t } = useLanguage();
+  const alignment = useTextStyle();
+  return <Text style={[styles.copy, alignment, style]}>{typeof children === 'string' ? t(children) : children}</Text>;
 }
 
 export function Title({ children, style }) {
-  return <Text accessibilityRole="header" style={[styles.title, style]}>{children}</Text>;
+  const { t } = useLanguage();
+  const alignment = useTextStyle();
+  return <Text accessibilityRole="header" style={[styles.title, alignment, style]}>{typeof children === 'string' ? t(children) : children}</Text>;
 }
 
 export const styles = StyleSheet.create({
@@ -45,8 +59,8 @@ export const styles = StyleSheet.create({
   hero: { backgroundColor: color.card, padding: 16, borderRadius: 20, gap: 12, borderWidth: 1, borderColor: color.line },
   heroTitle: { color: color.gold, fontSize: 28, lineHeight: 42, textAlign: 'center' },
   heroCopy: { color: color.soft, textAlign: 'center' },
-  title: { color: color.ink, fontSize: 20, fontWeight: '800', textAlign: I18nManager.isRTL ? 'left' : 'right', writingDirection: 'rtl' },
-  copy: { color: color.soft, fontSize: 15, lineHeight: 25, textAlign: I18nManager.isRTL ? 'left' : 'right', writingDirection: 'rtl' },
+  title: { color: color.ink, fontSize: 20, fontWeight: '800' },
+  copy: { color: color.soft, fontSize: 15, lineHeight: 25 },
   button: {
     minHeight: 48,
     minWidth: 44,
@@ -62,6 +76,7 @@ export const styles = StyleSheet.create({
   dim: { opacity: 0.45 },
   buttonText: { color: color.ink, fontWeight: '700', textAlign: 'center' },
   row: { direction: 'ltr', flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
+  ltrRow: { direction: 'ltr', flexDirection: 'row', alignItems: 'center', gap: 8 },
   wrap: { flexWrap: 'wrap' },
   spread: { justifyContent: 'space-between' },
   card: { padding: 16, gap: 10, borderRadius: 18, backgroundColor: color.card, borderWidth: 1, borderColor: color.line },

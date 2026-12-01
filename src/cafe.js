@@ -10,9 +10,6 @@ export const menu = [
 
 export const categories = ['همه', ...new Set(menu.map(item => item.category))];
 
-export const number = value => new Intl.NumberFormat('fa-IR').format(value);
-export const money = value => number(value) + ' تومان';
-
 export function cartLines(cart) {
   return menu.flatMap(item => {
     const quantity = cart[item.id];

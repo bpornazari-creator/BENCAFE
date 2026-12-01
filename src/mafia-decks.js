@@ -7,6 +7,10 @@ const classic = count => [
   ...Array(count - Math.floor(count / 3) - 2).fill('شهروند'),
 ];
 
+const flexibleTable = [10, 12, 13, 15];
+const capoBase = ['دون مافیا', 'جادوگر مافیا', 'جلاد', 'کارآگاه', 'مظنون', 'زره‌ساز', 'عطار', 'وارث'];
+const capoTwelve = [...capoBase, 'خبرچین', 'کدخدا', ...Array(2).fill('شهروند ساده')];
+
 export const scenarios = [
   {
     id: 'classic',
@@ -26,6 +30,7 @@ export const scenarios = [
   {
     id: 'inspector',
     name: 'بازپرس',
+    counts: flexibleTable,
     decks: {
       10: [
         'رئیس مافیا', 'ناتو', 'شیاد', 'محقق', 'رویین‌تن', 'بازپرس',
@@ -37,7 +42,51 @@ export const scenarios = [
       ],
     },
   },
+  { id: 'mythic', name: 'متیک', counts: [12], decks: {} },
+  {
+    id: 'zodiac',
+    name: 'زودیاک',
+    counts: [12],
+    decks: {
+      12: [
+        'آلکاپن', 'شعبده‌باز', 'بمب‌گذار', 'زودیاک', 'پزشک', 'کارآگاه',
+        'حرفه‌ای', 'تفنگدار', 'محافظ', 'اوشن', ...Array(2).fill('شهروند ساده'),
+      ],
+    },
+  },
+  { id: 'excellency', name: 'عالیجناب', counts: [12], decks: {} },
+  { id: 'hannibal', name: 'هانیبال', counts: flexibleTable, decks: {} },
+  {
+    id: 'ranger',
+    name: 'تکاور',
+    counts: flexibleTable,
+    decks: {
+      10: [
+        'رئیس مافیا', 'ناتو', 'گروگان‌گیر', 'نگهبان', 'کارآگاه',
+        'تکاور', 'پزشک', 'تفنگدار', ...Array(2).fill('شهروند ساده'),
+      ],
+    },
+  },
+  {
+    id: 'capo',
+    name: 'کاپو',
+    counts: flexibleTable,
+    decks: {
+      10: [...capoBase, ...Array(2).fill('شهروند ساده')],
+      12: capoTwelve,
+      13: [...capoTwelve, 'شهروند ساده'],
+    },
+  },
+  { id: 'prosecutor', name: 'دادستان', counts: [10], decks: {} },
 ];
+
+export const scenarioCounts = scenario => scenario.counts ?? Object.keys(scenario.decks).map(Number);
+
+export function playerCount(text) {
+  const latin = text.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+  const result = /^\d+$/.test(latin) ? Number(latin) : 0;
+  return Number.isSafeInteger(result) ? result : 0;
+}
 
 export function parseDeck(text) {
   return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
