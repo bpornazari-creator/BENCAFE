@@ -26,7 +26,9 @@ export function Button({ label, hint, onPress, secondary, disabled, selected }) 
         (disabled || pressed) && styles.dim,
       ]}
     >
-      <Text style={styles.buttonText}>{t(label)}</Text>
+      <Text style={styles.buttonText}>
+        {selected === true ? '◆ ' : ''}{t(label)}{selected === true ? ' ◆' : ''}
+      </Text>
     </Pressable>
   );
 }
@@ -66,10 +68,14 @@ export const styles = StyleSheet.create({
     minWidth: 44,
     justifyContent: 'center',
     backgroundColor: color.wine,
-    borderRadius: 22,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
     paddingHorizontal: 13,
     paddingVertical: 9,
     borderWidth: 1,
+    borderBottomWidth: 3,
     borderColor: color.gold,
   },
   secondary: { backgroundColor: color.card, borderColor: color.line },

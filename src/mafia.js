@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useLanguage } from './language';
 import { shuffleDeck } from './mafia-decks';
 import { MafiaSetup, TableNotes } from './mafia-setup';
@@ -8,37 +8,48 @@ import { Button, Copy, Title, styles } from './ui';
 
 export function Mafia() {
   const { number, t } = useLanguage();
-  const [notes, setNotes] = useState(null);
-  const [roles, setRoles] = useState([]);
-  const [player, setPlayer] = useState(0);
-  const [visible, setVisible] = useState(false);
+  const [session, setSession] = useState(null);
+  const [turn, setTurn] = useState({ picks: [], active: null, visible: false });
+  const [report, setReport] = useState(false);
 
-  function reset() {
-    setNotes(null);
-    setRoles([]);
-    setPlayer(0);
-    setVisible(false);
+  function deal(deck, notes) {
+    setSession({ deck, notes, roles: shuffleDeck(deck) });
+    setTurn({ picks: [], active: null, visible: false });
+    setReport(false);
+  }
+
+  if (!session) return <MafiaSetup onStart={deal} />;
+
+  const { deck, notes, roles } = session;
+  const { picks, active, visible } = turn;
+  const maskLabel = index => t('ماسک {n}', { n: number(index + 1) });
+
+  function select(index) {
+    setTurn(current => current.active !== null || current.picks.includes(index)
+      ? current
+      : { ...current, active: index, visible: true });
   }
 
   function pass() {
-    setVisible(false);
-    setPlayer(player + 1);
+    setTurn(current => current.active === null ? current : {
+      picks: [...current.picks, current.active], active: null, visible: false,
+    });
   }
 
-  if (roles.length === 0) {
-    return <MafiaSetup onStart={(deck, rules) => {
-      setNotes(rules.night.trim() || rules.win.trim() ? rules : null);
-      setRoles(shuffleDeck(deck));
-    }} />;
-  }
-
-  if (player === roles.length) {
+  if (picks.length === roles.length) {
     return (
       <View style={styles.hero}>
         <Title style={styles.center}>نقش‌ها تقسیم شدند</Title>
-        <Copy style={styles.center}>حالا گرداننده می‌تواند دور اول را شروع کند.</Copy>
-        {notes && <TableNotes notes={notes} />}
-        <Button label="بازی جدید" onPress={reset} />
+        <Button label={report ? 'پنهان کردن گزارش' : 'نمایش گزارش گرداننده'} onPress={() => setReport(!report)} />
+        {report && picks.map((mask, index) => (
+          <View key={mask} style={styles.card}>
+            <Copy>{number(index + 1)} · {maskLabel(mask)}</Copy>
+            <Title>{roles[mask]}</Title>
+          </View>
+        ))}
+        {notes && (notes.night.trim() || notes.win.trim()) ? <TableNotes notes={notes} /> : null}
+        <Button label="پخش دوباره" onPress={() => deal(deck, notes)} />
+        <Button label="بازی جدید" secondary onPress={() => setSession(null)} />
       </View>
     );
   }
@@ -46,34 +57,27 @@ export function Mafia() {
   return (
     <View style={styles.hero}>
       <Title style={styles.heroTitle}>تقسیم مخفیانهٔ نقش‌ها</Title>
-      <Copy style={styles.center}>{t('بازیکن {player} از {total}', { player: number(player + 1), total: number(roles.length) })}</Copy>
-      <View
-        accessibilityRole="progressbar"
-        accessibilityLabel={t('پیشرفت تقسیم نقش‌ها')}
-        accessibilityValue={{ min: 0, max: roles.length, now: player }}
-        style={styles.progress}
-      >
-        <View style={[styles.progressFill, { width: (100 * player / roles.length) + '%' }]} />
-      </View>
-      {visible ? (
-        <View style={styles.card}>
-          <Copy style={styles.center}>نقش تو</Copy>
-          <Title style={styles.heroTitle}>{roles[player]}</Title>
+      <Copy style={styles.center}>{t('بازیکن {player} از {total}', { player: number(picks.length + 1), total: number(roles.length) })}</Copy>
+      {active === null ? <>
+        <RoyalArt name="mask" />
+        <Copy>یکی از ماسک‌های باقی‌مانده را انتخاب کن.</Copy>
+        <View style={[styles.row, styles.wrap]}>
+          {roles.map((_, index) => (
+            <Button key={index} label={maskLabel(index)} disabled={picks.includes(index)}
+              secondary={picks.includes(index)} onPress={() => select(index)} />
+          ))}
         </View>
-      ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel={t('دیدن نقش من')} onPress={() => setVisible(true)}>
-          {({ pressed }) => (
-            <View style={pressed ? styles.dim : undefined}>
-              <RoyalArt name="mask" />
-            </View>
-          )}
-        </Pressable>
-      )}
-      <Copy style={styles.center}>
-        {visible ? 'نقشت را به خاطر بسپار و گوشی را به نفر بعد بده.' : 'برای دیدن نقش خودت روی ماسک بزن.'}
-      </Copy>
-      {visible && <Button label="پنهان کردن نقش و ادامه" onPress={pass} />}
-      <Button label="پایان تقسیم نقش‌ها" secondary onPress={reset} />
+      </> : <>
+        <Copy style={styles.center}>{maskLabel(active)}</Copy>
+        {visible ? <>
+          <Title style={styles.heroTitle}>{roles[active]}</Title>
+          <Button label="پنهان کردن نقش" onPress={() => setTurn(current => ({ ...current, visible: false }))} />
+        </> : <>
+          <Button label="نفر بعد" onPress={pass} />
+          <Button label="دیدن دوبارهٔ همین نقش" secondary onPress={() => setTurn(current => ({ ...current, visible: true }))} />
+        </>}
+      </>}
+      <Button label="پایان تقسیم نقش‌ها" secondary onPress={() => setSession(null)} />
     </View>
   );
 }

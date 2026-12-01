@@ -11,6 +11,12 @@ const flexibleTable = [10, 12, 13, 15];
 const capoBase = ['دون مافیا', 'جادوگر مافیا', 'جلاد', 'کارآگاه', 'مظنون', 'زره‌ساز', 'عطار', 'وارث'];
 const capoTwelve = [...capoBase, 'خبرچین', 'کدخدا', ...Array(2).fill('شهروند ساده')];
 
+const representativeTen = [
+  'دون مافیا', 'یاغی', 'هکر', 'پزشک', 'راهنما', 'مین‌گذار', 'وکیل', 'محافظ',
+  'شهروند ساده', 'شهروند ساده',
+];
+const representativeTwelve = [...representativeTen, 'ناتو', 'سرباز'];
+
 export const scenarios = [
   {
     id: 'classic',
@@ -77,6 +83,16 @@ export const scenarios = [
       13: [...capoTwelve, 'شهروند ساده'],
     },
   },
+  {
+    id: 'representative', name: 'نماینده', counts: flexibleTable,
+    decks: {
+      10: representativeTen,
+      12: representativeTwelve,
+      13: [...representativeTwelve, 'شهروند ساده'],
+    },
+  },
+  { id: 'negotiation', name: 'مذاکره', counts: flexibleTable, decks: {} },
+  { id: 'shahnameh', name: 'شاهنامه', counts: [10], decks: {} },
   { id: 'prosecutor', name: 'دادستان', counts: [10], decks: {} },
 ];
 

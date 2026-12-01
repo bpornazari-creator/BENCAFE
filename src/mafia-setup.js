@@ -72,6 +72,17 @@ export function MafiaSetup({ onStart }) {
     setDraft('');
   }
 
+  const deckEditor = (
+    <>
+          {!custom && <Copy>ترکیب آماده برای این تعداد ثبت نشده. فهرست نقش‌های میزت را وارد کن.</Copy>}
+          <Copy>نام هر نقش را در یک خط بنویس. برای چند کارت از یک نقش، آن خط را به همان تعداد تکرار کن.</Copy>
+          <TextInput accessibilityLabel={t('نقش‌های دک')} multiline value={draft} onChangeText={setDraft}
+            placeholder={[t('پدرخوانده'), t('کارآگاه'), t('شهروند')].join('\n')}
+            placeholderTextColor={color.soft} style={inputStyle} />
+          <Copy style={styles.center}>{t('{n} کارت از {total}', { n: number(deck.length), total: number(target) })}</Copy>
+        </>
+  );
+
   if (review && valid) {
     return (
       <View style={styles.hero}>
@@ -129,41 +140,29 @@ export function MafiaSetup({ onStart }) {
           </View>
           {matches.length === 0 && <Copy>سناریویی پیدا نشد.</Copy>}
           {matches.map(option => (
-            <View key={option.id} style={[styles.card, row, styles.spread]}>
-              <View style={styles.textColumn}>
-                <Title>{option.name}</Title>
-                <Copy>{scenarioCounts(option).map(number).join(' · ')}</Copy>
+            <View key={option.id} style={styles.card}>
+              <View style={[row, styles.spread]}>
+                <Title style={styles.textColumn}>{option.name}</Title>
+                <Button label={option.id === scenarioId ? 'انتخاب شده' : 'انتخاب'}
+                  hint={t(option.name)} selected={option.id === scenarioId} secondary={option.id !== scenarioId}
+                  onPress={() => chooseScenario(option)} />
               </View>
-              <Button label={option.id === scenarioId ? 'انتخاب شده' : 'انتخاب'}
-                hint={t(option.name)} selected={option.id === scenarioId} secondary={option.id !== scenarioId}
-                onPress={() => chooseScenario(option)} />
+              {option.id === scenarioId && <>
+                <View style={[row, styles.wrap]}>
+                  {counts.map(value => (
+                    <Button key={value} label={'♔ ' + number(value)}
+                      hint={t('{n} بازیکن', { n: number(value) })}
+                      selected={count === value} secondary={count !== value} onPress={() => chooseCount(value)} />
+                  ))}
+                </View>
+                {!preset && deckEditor}
+                <Button label="بررسی ترکیب نقش‌ها" disabled={!valid} onPress={() => setReview(true)} />
+              </>}
             </View>
           ))}
-          {selectionVisible && <>
-          <Title>{scenario.name}</Title>
-          <Title>تعداد بازیکنان</Title>
-          {counts.length === 1 ? <Copy>{t('دقیقاً {n} بازیکن', { n: number(counts[0]) })}</Copy> : (
-            <View style={[row, styles.wrap]}>
-              {counts.map(value => (
-                <Button key={value} label={number(value)} hint={t('{n} بازیکن', { n: number(value) })}
-                  selected={count === value} secondary={count !== value}
-                  onPress={() => chooseCount(value)} />
-              ))}
-            </View>
-          )}
-          </>}
         </>
       )}
-      {selectionVisible && !preset && (
-        <>
-          {!custom && <Copy>ترکیب آماده برای این تعداد ثبت نشده. فهرست نقش‌های میزت را وارد کن.</Copy>}
-          <Copy>نام هر نقش را در یک خط بنویس. برای چند کارت از یک نقش، آن خط را به همان تعداد تکرار کن.</Copy>
-          <TextInput accessibilityLabel={t('نقش‌های دک')} multiline value={draft} onChangeText={setDraft}
-            placeholder={[t('پدرخوانده'), t('کارآگاه'), t('شهروند')].join('\n')}
-            placeholderTextColor={color.soft} style={inputStyle} />
-          <Copy style={styles.center}>{t('{n} کارت از {total}', { n: number(deck.length), total: number(target) })}</Copy>
-        </>
-      )}
+      {custom && deckEditor}
       {custom && (
         <>
           <Title>قوانین میز</Title>
@@ -181,7 +180,7 @@ export function MafiaSetup({ onStart }) {
           ))}
         </>
       )}
-      <Button label="بررسی ترکیب نقش‌ها" disabled={!valid} onPress={() => setReview(true)} />
+      {custom && <Button label="بررسی ترکیب نقش‌ها" disabled={!valid} onPress={() => setReview(true)} />}
     </View>
   );
 }

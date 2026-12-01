@@ -46,6 +46,7 @@ export default function App() {
 function Cafe({ language, onLanguageChange }) {
   const { t, money, number, rtl } = useLanguage();
   const row = rtl ? styles.row : styles.ltrRow;
+  const [showLanguages, setShowLanguages] = useState(false);
   const [tab, setTab] = useState('home');
   const [category, setCategory] = useState('همه');
   const [cart, setCart] = useState({});
@@ -99,13 +100,13 @@ function Cafe({ language, onLanguageChange }) {
           {tab === 'home' && (
             <>
               <View style={styles.card}>
-                <Title style={styles.center}>زبان برنامه</Title>
-                <View style={[row, styles.wrap, { justifyContent: 'center' }]}>
+                <Button label="❧ A · ا   Language / زبان" selected={showLanguages} secondary onPress={() => setShowLanguages(!showLanguages)} />
+                {showLanguages && <View style={[row, styles.wrap, { justifyContent: 'center' }]}>
                   {Object.entries(languages).map(([code, label]) => (
                     <Button key={code} label={label} selected={language === code}
-                      secondary={language !== code} onPress={() => onLanguageChange(code)} />
+                      secondary={language !== code} onPress={() => { onLanguageChange(code); setShowLanguages(false); }} />
                   ))}
-                </View>
+                </View>}
               </View>
               <View style={styles.hero}>
                 <RoyalArt name="home" />

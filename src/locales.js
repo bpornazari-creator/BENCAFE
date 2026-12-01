@@ -1,4 +1,4 @@
-export const languages = { fa: 'فارسی', tr: 'Türkçe', ru: 'Русский', ar: 'العربية' };
+export const languages = { fa: 'پارسی', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', en: 'English' };
 
 const rows = [
   ['بن‌کافه', 'Ben Cafe', 'Бен Кафе', 'بن كافيه'],
@@ -204,7 +204,7 @@ const indexes = { tr: 0, ru: 1, ar: 2 };
 export function localizer(language) {
   const format = new Intl.NumberFormat(language === 'fa' ? 'fa-IR' : language);
   const t = (key, values = {}) => {
-    const message = messages.get(key)?.[indexes[language]] ?? key;
+    const message = (language === 'en' ? (Object.hasOwn(english, key) ? english[key] : undefined) : messages.get(key)?.[indexes[language]]) ?? key;
     return message.replace(/\{(\w+)\}/g, (match, slot) => values[slot] ?? match);
   };
   return {
@@ -214,3 +214,232 @@ export function localizer(language) {
     rtl: language === 'fa' || language === 'ar',
   };
 }
+
+const royalRows = [
+  ['ماسک {n}', 'Maske {n}', 'Маска {n}', 'القناع {n}'],
+  ['نمایش گزارش گرداننده', 'Sunucu raporunu aç', 'Открыть отчёт ведущего', 'عرض تقرير المشرف'],
+  ['پنهان کردن گزارش', 'Raporu gizle', 'Скрыть отчёт', 'إخفاء التقرير'],
+  ['پخش دوباره', 'Tekrar dağıt', 'Раздать заново', 'إعادة التوزيع'],
+  ['یکی از ماسک‌های باقی‌مانده را انتخاب کن.', 'Kalan maskelerden birini seç.', 'Выберите одну из оставшихся масок.', 'اختر قناعاً من الأقنعة المتبقية.'],
+  ['پنهان کردن نقش', 'Rolü gizle', 'Скрыть роль', 'إخفاء الدور'],
+  ['نفر بعد', 'Sıradaki oyuncu', 'Следующий игрок', 'اللاعب التالي'],
+  ['دیدن دوبارهٔ همین نقش', 'Aynı rolü tekrar gör', 'Снова увидеть эту роль', 'عرض الدور نفسه مجدداً'],
+  ['نماینده', 'Temsilci', 'Представитель', 'الممثل'],
+  ['مذاکره', 'Müzakere', 'Переговоры', 'التفاوض'],
+  ['شاهنامه', 'Şehname', 'Шахнаме', 'الشاهنامة'],
+  ['یاغی', 'Asi', 'Мятежник', 'المتمرّد'],
+  ['هکر', 'Hacker', 'Хакер', 'المخترق'],
+  ['راهنما', 'Rehber', 'Проводник', 'المرشد'],
+  ['مین‌گذار', 'Mayıncı', 'Минёр', 'زارع الألغام'],
+  ['وکیل', 'Avukat', 'Адвокат', 'المحامي'],
+  ['سرباز', 'Asker', 'Солдат', 'الجندي'],
+];
+for (const [key, ...translations] of royalRows) messages.set(key, translations);
+
+const english = Object.fromEntries(`
+بن‌کافه|Ben Cafe
+بن‌کافه مافیا|Ben Cafe Mafia
+کافه‌ای برای دورهمی‌های خوب|A café for good company
+بازی، قهوه و دورهمی|Games, coffee and good company
+ورود به بازی مافیا|Play Mafia
+منوی کافه|Café Menu
+منوی بن‌کافه|Ben Cafe Menu
+اقلام و قیمت‌ها نمونه‌اند.|Sample items and prices.
+همه|All
+قهوه|Coffee
+نوشیدنی سرد|Cold drinks
+دسر|Desserts
+اسپرسو|Espresso
+دبل شات قهوه|Double shot espresso
+لاته|Latte
+اسپرسو و شیر بخاردیده|Espresso and steamed milk
+کاپوچینو|Cappuccino
+اسپرسو، شیر و فوم شیر|Espresso, milk and foam
+آیس لاته|Iced latte
+اسپرسو، شیر سرد و یخ|Espresso, cold milk and ice
+لیموناد|Lemonade
+لیمو، نعناع و یخ|Lemon, mint and ice
+کیک شکلاتی|Chocolate cake
+یک برش کیک شکلاتی|A slice of chocolate cake
+کوکی شکلاتی|Chocolate cookie
+کوکی با تکه‌های شکلات|Chocolate chip cookie
+تومان|toman
+خانه|Home
+منو|Menu
+سبد|Cart
+مافیا|Mafia
+سبد سفارش|Order cart
+سبدت خالیه.|Your cart is empty.
+دیدن منو|Browse menu
+جمع سبد|Total
+این سبد برای مرور انتخاب‌هاست. ارسال سفارش و پرداخت فعلاً فعال نیست.|Review your items here. Ordering and payment are currently unavailable.
+ذخیرهٔ سبد روی این دستگاه ممکن نشد.|Could not save your cart on this device.
+در حال خواندن سبد|Loading cart
+افزودن {item}|Add {item}
+کم کردن {item}|Remove one {item}
+برنامهٔ سانس‌های کافه هنوز اعلام نشده است.|The café game schedule has yet to be announced.
+انتخاب سناریو|Choose a scenario
+سناریو|Scenario
+سناریوی آماده|Preset scenario
+سناریوی اختصاصی بن‌کافه|Ben Cafe custom scenario
+دک اختصاصی ۱۶ نفر به بالا|Custom deck for 16+ players
+تعداد بازیکنان|Players
+{n} بازیکن|Players: {n}
+دقیقاً {n} بازیکن|Exactly {n} players
+تعداد هدف|Target player count
+نام هر نقش را در یک خط بنویس. برای چند کارت از یک نقش، آن خط را به همان تعداد تکرار کن.|Enter one role per line. Repeat a role for each copy.
+نقش‌های دک|Deck roles
+{n} کارت از {total}|{n} of {total} cards
+ترکیب آماده برای این تعداد ثبت نشده. فهرست نقش‌های میزت را وارد کن.|Enter your table’s roles for this player count.
+قوانین میز|Table rules
+ترتیب بیداری شب|Night action order
+شرایط برد|Win conditions
+یادداشت اختیاری|Optional note
+مرور دک نقش‌ها|Review role deck
+بررسی ترکیب نقش‌ها|Review roles
+شروع تقسیم مخفیانه|Start secret deal
+بازگشت به تنظیمات|Back to setup
+تقسیم مخفیانهٔ نقش‌ها|Secret role deal
+بازیکن {player} از {total}|Player {player} of {total}
+پایان تقسیم نقش‌ها|End deal
+نقش‌ها تقسیم شدند|Roles dealt
+بازی جدید|New game
+کلاسیک ساده|Simple Classic
+پدرخوانده|Godfather
+بازپرس|Investigator
+متیک|Mythic
+زودیاک|Zodiac
+عالیجناب|Excellency
+هانیبال|Hannibal
+تکاور|Ranger
+کاپو|Capo
+دادستان|Prosecutor
+رئیس مافیا|Mafia boss
+مافیا ساده|Mafia member
+شهروند ساده|Townsperson
+شهروند|Townsperson
+کارآگاه|Detective
+دکتر|Doctor
+پزشک|Doctor
+ساول گودمن|Saul Goodman
+ماتادور|Matador
+دکتر واتسون|Dr. Watson
+لئون حرفه‌ای|Léon the Professional
+همشهری کین|Citizen Kane
+کنستانتین|Constantine
+نوستراداموس|Nostradamus
+ناتو|Nato
+شیاد|Trickster
+محقق|Researcher
+رویین‌تن|Armored
+تک‌تیرانداز|Sniper
+آلکاپن|Al Capone
+شعبده‌باز|Illusionist
+بمب‌گذار|Bomber
+حرفه‌ای|Professional
+تفنگدار|Gunslinger
+محافظ|Bodyguard
+اوشن|Ocean
+گروگان‌گیر|Hostage taker
+نگهبان|Guard
+دون مافیا|Mafia Don
+جادوگر مافیا|Mafia witch
+جلاد|Executioner
+مظنون|Suspect
+زره‌ساز|Armorer
+عطار|Herbalist
+وارث|Heir
+خبرچین|Informant
+کدخدا|Village elder
+بازی‌ها|Games
+بازی‌های بن‌کافه|Ben Cafe Games
+سناریو و کارت‌های مخفی|Scenarios and secret cards
+گل یا پوچ|Gol Ya Pooch
+حدس دست و امتیاز دو تیم|Guess the hand and track team scores
+نبرد ورق|Card Duel
+رقابت دونفره با یک دسته ورق|A two-player card game
+رد سرنخ|Clue Trail
+بازی نقش مخفی برای ۳ تا ۱۲ نفر|A hidden-role game for 3–12 players
+پانتومیم|Charades
+اجرای بی‌کلام با زمان‌سنج|Act it out against the clock
+چالش واژه|Word Challenge
+کلمه‌سازی با حرف و موضوع|Find a word for the letter and topic
+باز کردن بازی|Open game
+بازگشت به بازی‌ها|Back to games
+تیم یک|Team One
+تیم دو|Team Two
+دو تیم نوبتی گل را پنهان می‌کنند. اولین تیم با ۵ امتیاز برنده است.|Teams take turns hiding the token. First to five points wins.
+گل پیدا شد|Token found
+حدس پوچ بود|That hand was empty
+دست راست|Right hand
+دست چپ|Left hand
+گل در {hand} بود|The token was in: {hand}
+برنده: {team}|Winner: {team}
+دور بعد|Next round
+{team}، گل را مخفی کن|{team}, hide the token
+گوشی را به {team} بده تا حدس بزند|Pass the phone to {team} to guess
+هر دور دو کارت رو می‌شود. کارت بالاتر یک امتیاز دارد و آس بالاترین کارت است. بازی تا ۵ امتیاز ادامه دارد.|Flip two cards each round. The higher card scores a point. Ace is high. First to five wins.
+این دور مساوی شد|This round was a tie
+برندهٔ دور: {team}|Round winner: {team}
+رو کردن کارت‌ها|Flip cards
+همه یک واژه می‌بینند و یک نفر واژه‌ای نزدیک به آن. هر نفر فقط یک سرنخ بدهد، بعد رأی بگیرید.|Everyone gets a word. One player gets a similar word. Give one clue each, then vote.
+افزایش تعداد بازیکنان|Add a player
+کاهش تعداد بازیکنان|Remove a player
+حالا سرنخ بدهید و به کسی که واژهٔ متفاوت دارد رأی بدهید.|Share clues and vote for the player with the different word.
+نمایش پاسخ پس از رأی|Reveal after voting
+کارت متفاوت: بازیکن {n}|Different card: Player {n}
+دیدن واژهٔ من|Show my word
+پنهان کردن نقش و ادامه|Hide role and continue
+فقط اجراکننده صفحه را ببیند. واژه را بدون حرف‌زدن اجرا کند تا تیمش حدس بزند.|Only the performer looks. Act out the word without speaking.
+تیم نوبت‌دار در زمان مشخص یک واژهٔ تازه با حرف شروع و موضوع داده‌شده بگوید. درستی پاسخ را جمع تعیین می‌کند.|Find a new word that fits the letter and topic. The group judges the answer.
+{n} ثانیه|{n} seconds
+پاسخ درست|Correct
+بدون امتیاز|No point
+شروع زمان|Start timer
+جستجوی سناریو|Search scenarios
+تعداد ثابت|Fixed size
+چند ظرفیت|Multiple sizes
+دک آماده|Preset deck
+نیاز به دک میز|Custom deck needed
+سناریویی پیدا نشد.|No scenarios found.
+انتخاب شده|Selected
+انتخاب|Choose
+گربه|Cat
+ببر|Tiger
+حیوانات|Animals
+کتاب|Book
+دفتر|Notebook
+وسایل|Objects
+قطار|Train
+اتوبوس|Bus
+رفت‌وآمد|Transport
+چای|Tea
+خوراکی‌ها|Food and drink
+باران|Rain
+برف|Snow
+طبیعت|Nature
+گیتار|Guitar
+پیانو|Piano
+سازها|Instruments
+کوه|Mountain
+تپه|Hill
+کیک|Cake
+بیسکویت|Biscuit
+ماسک {n}|Mask {n}
+نمایش گزارش گرداننده|Show moderator report
+پنهان کردن گزارش|Hide report
+پخش دوباره|Deal again
+یکی از ماسک‌های باقی‌مانده را انتخاب کن.|Pick an unused mask.
+پنهان کردن نقش|Hide role
+نفر بعد|Next player
+دیدن دوبارهٔ همین نقش|See this role again
+نماینده|Representative
+مذاکره|Negotiation
+شاهنامه|Shahnameh
+یاغی|Rebel
+هکر|Hacker
+راهنما|Guide
+مین‌گذار|Mine layer
+وکیل|Lawyer
+سرباز|Soldier
+`.trim().split('\n').map(line => line.split('|')));
