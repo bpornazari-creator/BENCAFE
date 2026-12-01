@@ -2,7 +2,7 @@
   "expo": {
     "name": "بن‌کافه",
     "slug": "bencafe",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "bankcafe",
@@ -14,7 +14,8 @@
       "bundleIdentifier": "com.bankcafe.app"
     },
     "android": {
-      "package": "com.bankcafe.app"
+      "package": "com.bankcafe.app",
+      "versionCode": 2
     },
     "plugins": [
       "expo-sqlite"

@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, StatusBar, Text, View } from 'react-nati
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import storage from './src/cart-storage';
 import { cartLines, categories, changeQuantity, menu, money, number } from './src/cafe';
+import { RoyalArt } from './src/royal-art';
 import { Mafia } from './src/mafia';
 import { Button, color, Copy, styles, Title } from './src/ui';
 
@@ -66,18 +67,15 @@ function Cafe() {
       <SafeAreaView edges={['left', 'right']} style={styles.screen}>
         <ScrollView key={tab} contentContainerStyle={styles.content}>
           {storageError && <Copy style={styles.notice}>ذخیرهٔ سبد روی این دستگاه ممکن نشد.</Copy>}
-          {!ready && <ActivityIndicator color={color.wine} accessibilityLabel="در حال خواندن سبد" />}
+          {!ready && <ActivityIndicator color={color.gold} accessibilityLabel="در حال خواندن سبد" />}
           {tab === 'home' && (
             <>
               <View style={styles.hero}>
-                <Title style={styles.heroTitle}>طعم خوبِ یک دورهمی</Title>
-                <Copy style={styles.heroCopy}>قهوه، نوشیدنی سرد و دسر</Copy>
-                <Button label="مشاهدهٔ منو" onPress={() => setTab('menu')} />
-              </View>
-              <View style={styles.card}>
-                <Title>دورهمی مافیا</Title>
-                <Copy>با دوستانت حضوری بازی کن و نقش‌ها را با اپ تقسیم کن.</Copy>
-                <Button label="باز کردن مافیا" secondary onPress={() => setTab('mafia')} />
+                <RoyalArt name="home" />
+                <Title style={styles.heroTitle}>بن‌کافه مافیا</Title>
+                <Copy style={styles.heroCopy}>بازی، قهوه و دورهمی</Copy>
+                <Button label="ورود به بازی مافیا" onPress={() => setTab('mafia')} />
+                <Button label="منوی کافه" secondary onPress={() => setTab('menu')} />
               </View>
             </>
           )}
