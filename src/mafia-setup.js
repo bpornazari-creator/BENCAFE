@@ -18,6 +18,8 @@ export function TableNotes({ notes }) {
 export function MafiaSetup({ onStart }) {
   const { t, number, rtl } = useLanguage();
   const row = rtl ? styles.row : styles.ltrRow;
+  const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
   const [scenarioId, setScenarioId] = useState('classic');
   const [count, setCount] = useState(10);
   const [mode, setMode] = useState('ready');
@@ -27,13 +29,24 @@ export function MafiaSetup({ onStart }) {
   const [review, setReview] = useState(false);
   const scenario = scenarios.find(option => option.id === scenarioId);
   const counts = scenarioCounts(scenario);
+  const search = query.trim().toLocaleLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+  const matches = scenarios.filter(option => {
+    const sizes = scenarioCounts(option);
+    const group = filter === 'all' ||
+      (filter === 'fixed' && sizes.length === 1) ||
+      (filter === 'flexible' && sizes.length > 1) ||
+      (filter === 'preset' && Object.keys(option.decks).length > 0) ||
+      (filter === 'manual' && sizes.some(size => !option.decks[size]));
+    return group && [option.name, t(option.name)].some(title => title.toLocaleLowerCase().includes(search));
+  });
   const custom = mode !== 'ready';
+  const selectionVisible = custom || matches.some(option => option.id === scenarioId);
   const standardCustom = mode === 'club';
   const name = custom ? (standardCustom ? 'سناریوی اختصاصی بن‌کافه' : 'دک اختصاصی ۱۶ نفر به بالا') : scenario.name;
   const preset = custom ? undefined : scenario.decks[count];
   const target = custom ? playerCount(customCount) : count;
   const deck = preset ?? parseDeck(draft);
-  const valid = deck.length === target && (custom ? (standardCustom ? target >= 5 && target <= standardLimit : target > standardLimit) : counts.includes(target));
+  const valid = selectionVisible && deck.length === target && (custom ? (standardCustom ? target >= 5 && target <= standardLimit : target > standardLimit) : counts.includes(target));
   const noteText = notes.night.trim() || notes.win.trim();
   const inputStyle = [styles.deckInput, { textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' }];
 
@@ -102,12 +115,32 @@ export function MafiaSetup({ onStart }) {
       ) : (
         <>
           <Title>سناریو</Title>
+          <TextInput accessibilityLabel={t('جستجوی سناریو')} value={query} onChangeText={setQuery}
+            placeholder={t('جستجوی سناریو')} placeholderTextColor={color.soft}
+            style={[inputStyle, { minHeight: 48 }]} />
           <View style={[row, styles.wrap]}>
-            {scenarios.map(option => (
-              <Button key={option.id} label={option.name} selected={option.id === scenarioId}
-                secondary={option.id !== scenarioId} onPress={() => chooseScenario(option)} />
+            {[
+              ['all', 'همه'], ['fixed', 'تعداد ثابت'], ['flexible', 'چند ظرفیت'],
+              ['preset', 'دک آماده'], ['manual', 'نیاز به دک میز'],
+            ].map(([value, label]) => (
+              <Button key={value} label={label} selected={filter === value}
+                secondary={filter !== value} onPress={() => setFilter(value)} />
             ))}
           </View>
+          {matches.length === 0 && <Copy>سناریویی پیدا نشد.</Copy>}
+          {matches.map(option => (
+            <View key={option.id} style={[styles.card, row, styles.spread]}>
+              <View style={styles.textColumn}>
+                <Title>{option.name}</Title>
+                <Copy>{scenarioCounts(option).map(number).join(' · ')}</Copy>
+              </View>
+              <Button label={option.id === scenarioId ? 'انتخاب شده' : 'انتخاب'}
+                hint={t(option.name)} selected={option.id === scenarioId} secondary={option.id !== scenarioId}
+                onPress={() => chooseScenario(option)} />
+            </View>
+          ))}
+          {selectionVisible && <>
+          <Title>{scenario.name}</Title>
           <Title>تعداد بازیکنان</Title>
           {counts.length === 1 ? <Copy>{t('دقیقاً {n} بازیکن', { n: number(counts[0]) })}</Copy> : (
             <View style={[row, styles.wrap]}>
@@ -118,9 +151,10 @@ export function MafiaSetup({ onStart }) {
               ))}
             </View>
           )}
+          </>}
         </>
       )}
-      {!preset && (
+      {selectionVisible && !preset && (
         <>
           {!custom && <Copy>ترکیب آماده برای این تعداد ثبت نشده. فهرست نقش‌های میزت را وارد کن.</Copy>}
           <Copy>نام هر نقش را در یک خط بنویس. برای چند کارت از یک نقش، آن خط را به همان تعداد تکرار کن.</Copy>

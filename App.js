@@ -6,7 +6,7 @@ import { cartLines, categories, changeQuantity, menu } from './src/cafe';
 import { Language, useLanguage } from './src/language';
 import { languages, localizer } from './src/locales';
 import { RoyalArt } from './src/royal-art';
-import { Mafia } from './src/mafia';
+import { GameRoom } from './src/game-room';
 import { Button, color, Copy, styles, Title } from './src/ui';
 
 const languageKey = 'bencafe.language.v1';
@@ -111,7 +111,7 @@ function Cafe({ language, onLanguageChange }) {
                 <RoyalArt name="home" />
                 <Title style={styles.heroTitle}>بن‌کافه مافیا</Title>
                 <Copy style={styles.heroCopy}>بازی، قهوه و دورهمی</Copy>
-                <Button label="ورود به بازی مافیا" onPress={() => setTab('mafia')} />
+                <Button label="بازی‌های بن‌کافه" onPress={() => setTab('games')} />
                 <Button label="منوی کافه" secondary onPress={() => setTab('menu')} />
               </View>
             </>
@@ -171,12 +171,7 @@ function Cafe({ language, onLanguageChange }) {
               )}
             </>
           )}
-          {tab === 'mafia' && (
-            <>
-              <Mafia />
-              <Copy>برنامهٔ سانس‌های کافه هنوز اعلام نشده است.</Copy>
-            </>
-          )}
+          {tab === 'games' && <GameRoom />}
         </ScrollView>
         <SafeAreaView edges={['bottom']} style={styles.tabArea}>
           <View style={[styles.tabs, styles.wrap, !rtl && { flexDirection: 'row' }]}>
@@ -184,7 +179,7 @@ function Cafe({ language, onLanguageChange }) {
             <Button label="منو" selected={tab === 'menu'} secondary={tab !== 'menu'} onPress={() => setTab('menu')} />
             <Button label={count ? t('سبد') + ' (' + number(count) + ')' : 'سبد'} selected={tab === 'cart'}
               secondary={tab !== 'cart'} onPress={() => setTab('cart')} />
-            <Button label="مافیا" selected={tab === 'mafia'} secondary={tab !== 'mafia'} onPress={() => setTab('mafia')} />
+            <Button label="بازی‌ها" selected={tab === 'games'} secondary={tab !== 'games'} onPress={() => setTab('games')} />
           </View>
         </SafeAreaView>
       </SafeAreaView>
