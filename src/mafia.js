@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { dealRoles, number } from './cafe';
+import { number } from './cafe';
+import { shuffleDeck } from './mafia-decks';
+import { MafiaSetup } from './mafia-setup';
 import { RoyalArt } from './royal-art';
 import { Button, Copy, Title, styles } from './ui';
 
 export function Mafia() {
-  const [count, setCount] = useState(6);
   const [roles, setRoles] = useState([]);
   const [player, setPlayer] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -22,19 +23,7 @@ export function Mafia() {
   }
 
   if (roles.length === 0) {
-    return (
-      <View style={styles.hero}>
-        <RoyalArt name="scenario" />
-        <Title style={styles.heroTitle}>آماده‌سازی بازی</Title>
-        <Copy style={styles.center}>سناریوی کلاسیک · ۵ تا ۱۲ بازیکن</Copy>
-        <View style={[styles.row, styles.spread]}>
-          <Button label="+" hint="افزایش تعداد بازیکنان" disabled={count === 12} onPress={() => setCount(count + 1)} />
-          <Title>{number(count)} بازیکن</Title>
-          <Button label="−" hint="کاهش تعداد بازیکنان" disabled={count === 5} onPress={() => setCount(count - 1)} />
-        </View>
-        <Button label="شروع تقسیم نقش‌ها" onPress={() => setRoles(dealRoles(count))} />
-      </View>
-    );
+    return <MafiaSetup onStart={deck => setRoles(shuffleDeck(deck))} />;
   }
 
   if (player === roles.length) {

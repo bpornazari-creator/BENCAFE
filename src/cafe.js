@@ -29,21 +29,3 @@ export function changeQuantity(cart, id, delta) {
   else next[id] = quantity;
   return next;
 }
-
-export function dealRoles(count, random = Math.random) {
-  if (!Number.isInteger(count) || count < 5 || count > 12) {
-    throw new RangeError('۵ تا ۱۲ بازیکن');
-  }
-  const mafia = Math.floor(count / 3);
-  const roles = [
-    ...Array(mafia).fill('مافیا'),
-    'کارآگاه',
-    'دکتر',
-    ...Array(count - mafia - 2).fill('شهروند'),
-  ];
-  for (let index = roles.length - 1; index > 0; index--) {
-    const other = Math.floor(random() * (index + 1));
-    [roles[index], roles[other]] = [roles[other], roles[index]];
-  }
-  return roles;
-}

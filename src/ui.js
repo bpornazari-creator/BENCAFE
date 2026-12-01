@@ -79,5 +79,17 @@ export const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   progress: { height: 6, borderRadius: 4, backgroundColor: '#4b2327', overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: color.gold, alignSelf: 'flex-end' },
+  deckInput: {
+    minHeight: 140,
+    padding: 12,
+    color: color.ink,
+    backgroundColor: color.paper,
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: 12,
+    textAlign: 'right',
+    textAlignVertical: 'top',
+    writingDirection: 'rtl',
+  },
   notice: { padding: 12, borderRadius: 12, backgroundColor: color.card, borderWidth: 1, borderColor: color.line },
 });

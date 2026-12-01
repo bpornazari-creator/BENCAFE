@@ -65,7 +65,7 @@ function Cafe() {
         <Copy style={styles.heroCopy}>کافه‌ای برای دورهمی‌های خوب</Copy>
       </SafeAreaView>
       <SafeAreaView edges={['left', 'right']} style={styles.screen}>
-        <ScrollView key={tab} contentContainerStyle={styles.content}>
+        <ScrollView key={tab} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {storageError && <Copy style={styles.notice}>ذخیرهٔ سبد روی این دستگاه ممکن نشد.</Copy>}
           {!ready && <ActivityIndicator color={color.gold} accessibilityLabel="در حال خواندن سبد" />}
           {tab === 'home' && (
