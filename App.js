@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import storage from './src/cart-storage';
 import { cartLines, categories, changeQuantity, menu } from './src/cafe';
@@ -52,6 +52,7 @@ function Cafe({ language, onLanguageChange }) {
   const row = rtl ? styles.row : styles.ltrRow;
   const [showLanguages, setShowLanguages] = useState(false);
   const [tab, setTab] = useState('home');
+  const [entryGame, setEntryGame] = useState(null);
   const [category, setCategory] = useState('همه');
   const [cart, setCart] = useState({});
   const [ready, setReady] = useState(false);
@@ -151,13 +152,23 @@ function Cafe({ language, onLanguageChange }) {
           {!ready && <ActivityIndicator color={color.gold} accessibilityLabel={t('در حال خواندن سبد')} />}
           {tab === 'home' && (
             <>
-              <Button label="❧ A · ا   Language / زبان" secondary onPress={() => setShowLanguages(true)} />
-              <View style={styles.hero}>
+              <View style={[row, styles.spread]}>
+                <Image source={require('./src/art/launcher-logo.png')} accessible={false} style={styles.homeCrest} />
+                <Pressable accessibilityRole="button" accessibilityLabel="Language / زبان"
+                  onPress={() => setShowLanguages(true)}
+                  style={({ pressed }) => [styles.languagePlaque, pressed && styles.dim]}>
+                  <Text style={styles.buttonText}>❧  A · ا   Language / زبان  ⌄</Text>
+                </Pressable>
+              </View>
+              <View style={styles.homeFrame}>
                 <RoyalArt name="home" />
-                <Title style={styles.heroTitle}>بن‌کافه مافیا</Title>
-                <Copy style={styles.heroCopy}>بازی، قهوه و دورهمی</Copy>
-                <Button label="بازی‌های بن‌کافه" onPress={() => setTab('games')} />
-                <Button label="منوی کافه" secondary onPress={() => setTab('menu')} />
+                <View style={styles.homeActions}>
+                  <Text accessible={false} style={styles.flourish}>❦ ━ ◆ ━ ❦</Text>
+                  <Title style={styles.heroTitle}>بن‌کافه مافیا</Title>
+                  <Button label="ورود به بازی مافیا" onPress={() => { setEntryGame('mafia'); setTab('games'); }} />
+                  <Button label="بازی‌های بن‌کافه" secondary onPress={() => { setEntryGame(null); setTab('games'); }} />
+                  <Button label="منوی کافه" secondary onPress={() => setTab('menu')} />
+                </View>
               </View>
               <CafeContact />
             </>
@@ -251,7 +262,7 @@ function Cafe({ language, onLanguageChange }) {
               <CafeContact />
             </>
           )}
-          {tab === 'games' && <GameRoom />}
+          {tab === 'games' && <GameRoom initialGame={entryGame} />}
         </ScrollView>
         <SafeAreaView edges={['bottom']} style={styles.tabArea}>
           <View style={[styles.tabs, styles.wrap, !rtl && { flexDirection: 'row' }]}>
@@ -259,7 +270,7 @@ function Cafe({ language, onLanguageChange }) {
             <Button label="منو" selected={tab === 'menu'} secondary={tab !== 'menu'} onPress={() => setTab('menu')} />
             <Button label={count ? t('سبد') + ' (' + number(count) + ')' : 'سبد'} selected={tab === 'cart' || tab === 'checkout'}
               secondary={tab !== 'cart' && tab !== 'checkout'} onPress={() => setTab('cart')} />
-            <Button label="بازی‌ها" selected={tab === 'games'} secondary={tab !== 'games'} onPress={() => setTab('games')} />
+            <Button label="بازی‌ها" selected={tab === 'games'} secondary={tab !== 'games'} onPress={() => { if (tab !== 'games') setEntryGame(null); setTab('games'); }} />
           </View>
         </SafeAreaView>
       </SafeAreaView>

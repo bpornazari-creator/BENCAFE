@@ -59,6 +59,20 @@ export const styles = StyleSheet.create({
   header: { paddingHorizontal: 22, paddingVertical: 13, backgroundColor: color.card, borderBottomWidth: 1, borderColor: color.line },
   brand: { color: color.gold, fontSize: 27, fontWeight: '800', textAlign: 'center', writingDirection: 'rtl' },
   hero: { backgroundColor: color.card, padding: 16, borderRadius: 20, gap: 12, borderWidth: 1, borderColor: color.line },
+  homeCrest: { width: 58, height: 58, resizeMode: 'contain' },
+  languagePlaque: {
+    justifyContent: 'center', minHeight: 44, paddingHorizontal: 14, paddingVertical: 8,
+    flexShrink: 1, backgroundColor: color.card, borderWidth: 1, borderBottomWidth: 3,
+    borderColor: color.line, borderRadius: 18,
+  },
+  homeFrame: {
+    padding: 3, borderWidth: 2, borderColor: color.gold, borderRadius: 20,
+    backgroundColor: color.wine, marginHorizontal: -8,
+  },
+  homeActions: {
+    gap: 10, padding: 12, marginTop: 3, borderRadius: 14, backgroundColor: color.card,
+  },
+  flourish: { color: color.gold, textAlign: 'center', fontSize: 16 },
   heroTitle: { color: color.gold, fontSize: 28, lineHeight: 42, textAlign: 'center' },
   heroCopy: { color: color.soft, textAlign: 'center' },
   title: { color: color.ink, fontSize: 20, fontWeight: '800' },

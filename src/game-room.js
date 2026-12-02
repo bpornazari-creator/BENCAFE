@@ -189,8 +189,8 @@ function TimedChallenge({ mime }) {
   );
 }
 
-export function GameRoom() {
-  const [game, setGame] = useState(null);
+export function GameRoom({ initialGame = null }) {
+  const [game, setGame] = useState(initialGame);
   if (!game) {
     return <>
       <Title style={styles.heroTitle}>بازی‌های بن‌کافه</Title>
