@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { useLanguage } from './language';
 import { Button, Copy, Title, styles } from './ui';
 
 const instagram = process.env.EXPO_PUBLIC_CAFE_INSTAGRAM?.trim();
@@ -11,7 +12,8 @@ const contacts = [
   ['تماس با کافه', /^\+?[0-9]{7,15}$/.test(phone ?? '') ? 'tel:' + phone : null],
 ];
 
-export function CafeContact() {
+export function CafeContact({ compact = false }) {
+  const { t, rtl } = useLanguage();
   const [failed, setFailed] = useState(false);
 
   async function open(url) {
@@ -21,6 +23,23 @@ export function CafeContact() {
     } catch {
       setFailed(true);
     }
+  }
+
+  if (compact) {
+    return (
+      <View style={{ alignItems: 'center' }}>
+        <View style={[rtl ? styles.row : styles.ltrRow, styles.wrap, { justifyContent: 'center' }]}>
+          {contacts.map(([label, url]) => (
+            <Pressable key={label} accessibilityRole="link" accessibilityState={{ disabled: !url }}
+              disabled={!url} onPress={() => open(url)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 5 }}>
+              <Text style={[styles.buttonText, { fontSize: 12 }, !url && styles.dim]}>{t(label)}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {contacts.some(([, url]) => !url) && <Copy style={{ fontSize: 12 }}>اطلاعات تماس هنوز تکمیل نشده است.</Copy>}
+        {failed && <Copy>باز کردن راه ارتباطی ممکن نشد.</Copy>}
+      </View>
+    );
   }
 
   return (

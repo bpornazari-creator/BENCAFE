@@ -12,7 +12,7 @@ export const color = {
 };
 
 export function Button({ label, hint, onPress, secondary, disabled, selected }) {
-  const { t } = useLanguage();
+  const { t, rtl, fontsLoaded } = useLanguage();
   return (
     <Pressable
       accessibilityLabel={t(hint ?? label)}
@@ -26,7 +26,7 @@ export function Button({ label, hint, onPress, secondary, disabled, selected }) 
         (disabled || pressed) && styles.dim,
       ]}
     >
-      <Text style={styles.buttonText}>
+      <Text style={[styles.buttonText, rtl && fontsLoaded && { fontFamily: 'BenCafeNaskh', fontWeight: 'normal', fontSize: 17 }]}>
         {selected === true ? '◆ ' : ''}{t(label)}{selected === true ? ' ◆' : ''}
       </Text>
     </Pressable>
@@ -34,10 +34,11 @@ export function Button({ label, hint, onPress, secondary, disabled, selected }) 
 }
 
 function useTextStyle() {
-  const { rtl } = useLanguage();
+  const { rtl, fontsLoaded } = useLanguage();
   return {
     textAlign: rtl === I18nManager.isRTL ? 'left' : 'right',
     writingDirection: rtl ? 'rtl' : 'ltr',
+    ...(rtl && fontsLoaded ? { fontFamily: 'BenCafeNaskh', fontWeight: 'normal' } : {}),
   };
 }
 
@@ -65,14 +66,22 @@ export const styles = StyleSheet.create({
     flexShrink: 1, backgroundColor: color.card, borderWidth: 1, borderBottomWidth: 3,
     borderColor: color.line, borderRadius: 18,
   },
+  homeHeader: { backgroundColor: color.paper },
   homeFrame: {
-    padding: 3, borderWidth: 2, borderColor: color.gold, borderRadius: 20,
-    backgroundColor: color.wine, marginHorizontal: -8,
+    padding: 5, borderWidth: 2, borderColor: color.line, borderRadius: 18,
+    backgroundColor: '#36131a', marginHorizontal: -14,
   },
-  homeActions: {
-    gap: 10, padding: 12, marginTop: 3, borderRadius: 14, backgroundColor: color.card,
+  royalCartouche: {
+    alignSelf: 'center', width: '88%', marginTop: -15, paddingHorizontal: 10,
+    paddingTop: 1, paddingBottom: 5, borderWidth: 2, borderBottomWidth: 4,
+    borderColor: color.gold, backgroundColor: '#260d14',
+    borderTopLeftRadius: 36, borderTopRightRadius: 36,
+    borderBottomLeftRadius: 28, borderBottomRightRadius: 28,
   },
-  flourish: { color: color.gold, textAlign: 'center', fontSize: 16 },
+  homeTitle: { color: color.gold, textAlign: 'center', fontSize: 22, lineHeight: 34 },
+  homeTagline: { textAlign: 'center', fontSize: 15, lineHeight: 23 },
+  homeActions: { gap: 7, padding: 10 },
+  flourish: { color: color.gold, textAlign: 'center', fontSize: 13 },
   heroTitle: { color: color.gold, fontSize: 28, lineHeight: 42, textAlign: 'center' },
   heroCopy: { color: color.soft, textAlign: 'center' },
   title: { color: color.ink, fontSize: 20, fontWeight: '800' },

@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +19,8 @@ const cartKey = 'bencafe.cart.v1';
 
 export default function App() {
   const [language, setLanguage] = useState('fa');
-  const locale = useMemo(() => localizer(language), [language]);
+  const [fontsLoaded] = useFonts({ BenCafeNaskh: require('./src/fonts/NotoNaskhArabic-Regular.ttf') });
+  const locale = useMemo(() => ({ ...localizer(language), fontsLoaded }), [language, fontsLoaded]);
 
   useEffect(() => {
     try {
@@ -142,9 +144,9 @@ function Cafe({ language, onLanguageChange }) {
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" />
-      <SafeAreaView edges={['top', 'left', 'right']} style={styles.header}>
-        <Text style={[styles.brand, { writingDirection: rtl ? 'rtl' : 'ltr' }]}>{t('بن‌کافه')}</Text>
-        <Copy style={styles.heroCopy}>کافه‌ای برای دورهمی‌های خوب</Copy>
+      <SafeAreaView edges={['top', 'left', 'right']} style={tab === 'home' ? styles.homeHeader : styles.header}>
+        {tab !== 'home' && <><Text style={[styles.brand, { writingDirection: rtl ? 'rtl' : 'ltr' }]}>{t('بن‌کافه')}</Text>
+        <Copy style={styles.heroCopy}>کافه‌ای برای دورهمی‌های خوب</Copy></>}
       </SafeAreaView>
       <SafeAreaView edges={['left', 'right']} style={styles.screen}>
         <ScrollView key={tab} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
@@ -161,16 +163,19 @@ function Cafe({ language, onLanguageChange }) {
                 </Pressable>
               </View>
               <View style={styles.homeFrame}>
-                <RoyalArt name="home" />
+                <RoyalArt name="home" featured />
+                <View style={styles.royalCartouche}>
+                  <Text accessible={false} style={styles.flourish}>❧  ◆  ❧</Text>
+                  <Title style={styles.homeTitle}>بن‌کافه مافیا</Title>
+                  <Copy style={styles.homeTagline}>کافه‌ای برای دورهمی‌های خوب</Copy>
+                </View>
                 <View style={styles.homeActions}>
-                  <Text accessible={false} style={styles.flourish}>❦ ━ ◆ ━ ❦</Text>
-                  <Title style={styles.heroTitle}>بن‌کافه مافیا</Title>
                   <Button label="ورود به بازی مافیا" onPress={() => { setEntryGame('mafia'); setTab('games'); }} />
                   <Button label="بازی‌های بن‌کافه" secondary onPress={() => { setEntryGame(null); setTab('games'); }} />
                   <Button label="منوی کافه" secondary onPress={() => setTab('menu')} />
                 </View>
               </View>
-              <CafeContact />
+              <CafeContact compact />
             </>
           )}
           {ready && tab === 'menu' && (
