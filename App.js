@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StatusBar, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import storage from './src/cart-storage';
 import { cartLines, categories, changeQuantity, menu } from './src/cafe';
+import { prepareDraft } from './src/cafe-order';
+import { CafeContact } from './src/cafe-contact';
+import { LanguagePicker } from './src/language-picker';
 import { Language, useLanguage } from './src/language';
 import { languages, localizer } from './src/locales';
 import { RoyalArt } from './src/royal-art';
@@ -10,6 +13,7 @@ import { GameRoom } from './src/game-room';
 import { Button, color, Copy, styles, Title } from './src/ui';
 
 const languageKey = 'bencafe.language.v1';
+const draftKey = 'bencafe.order-draft.v1';
 const cartKey = 'bencafe.cart.v1';
 
 export default function App() {
@@ -53,6 +57,18 @@ function Cafe({ language, onLanguageChange }) {
   const [ready, setReady] = useState(false);
   const loadedCart = useRef(cart);
   const [storageError, setStorageError] = useState(false);
+  const [note, setNote] = useState('');
+  const [draftStatus, setDraftStatus] = useState(null);
+  const [hasDraft, setHasDraft] = useState(false);
+
+  useEffect(() => {
+    try {
+      const draft = JSON.parse(storage.getItemSync(draftKey) ?? 'null');
+      setHasDraft(Array.isArray(draft?.items) && draft.items.length > 0);
+    } catch {
+      // The cart remains usable if the draft cannot be read.
+    }
+  }, []);
   const lines = cartLines(cart);
   const count = lines.reduce((sum, item) => sum + item.quantity, 0);
   const total = lines.reduce((sum, item) => sum + item.subtotal, 0);
@@ -82,6 +98,40 @@ function Cafe({ language, onLanguageChange }) {
     }
   }, [cart, ready]);
 
+  function reviewOrder() {
+    setDraftStatus(null);
+    setTab('checkout');
+  }
+
+  function saveDraft() {
+    const draft = prepareDraft(lines, note);
+    if (!draft) return;
+    try {
+      storage.setItemSync(draftKey, JSON.stringify(draft));
+      setHasDraft(true);
+      setDraftStatus('پیش‌نویس روی این دستگاه ذخیره شد.');
+    } catch {
+      setDraftStatus('ذخیرهٔ پیش‌نویس ممکن نشد.');
+    }
+  }
+
+  function restoreDraft() {
+    try {
+      const draft = JSON.parse(storage.getItemSync(draftKey) ?? 'null');
+      if (!Array.isArray(draft?.items)) return;
+      const quantities = Object.fromEntries(draft.items.map(item => [item.id, item.quantity]));
+      const restored = Object.fromEntries(
+        cartLines(quantities).map(item => [item.id, Math.min(99, item.quantity)]),
+      );
+      setCart(restored);
+      setNote(typeof draft.note === 'string' ? draft.note.slice(0, 300) : '');
+      setDraftStatus(null);
+      setTab('cart');
+    } catch {
+      setDraftStatus('بازیابی پیش‌نویس ممکن نشد.');
+    }
+  }
+
   function adjust(id, delta) {
     setCart(current => changeQuantity(current, id, delta));
   }
@@ -99,15 +149,7 @@ function Cafe({ language, onLanguageChange }) {
           {!ready && <ActivityIndicator color={color.gold} accessibilityLabel={t('در حال خواندن سبد')} />}
           {tab === 'home' && (
             <>
-              <View style={styles.card}>
-                <Button label="❧ A · ا   Language / زبان" selected={showLanguages} secondary onPress={() => setShowLanguages(!showLanguages)} />
-                {showLanguages && <View style={[row, styles.wrap, { justifyContent: 'center' }]}>
-                  {Object.entries(languages).map(([code, label]) => (
-                    <Button key={code} label={label} selected={language === code}
-                      secondary={language !== code} onPress={() => { onLanguageChange(code); setShowLanguages(false); }} />
-                  ))}
-                </View>}
-              </View>
+              <Button label="❧ A · ا   Language / زبان" secondary onPress={() => setShowLanguages(true)} />
               <View style={styles.hero}>
                 <RoyalArt name="home" />
                 <Title style={styles.heroTitle}>بن‌کافه مافیا</Title>
@@ -115,6 +157,7 @@ function Cafe({ language, onLanguageChange }) {
                 <Button label="بازی‌های بن‌کافه" onPress={() => setTab('games')} />
                 <Button label="منوی کافه" secondary onPress={() => setTab('menu')} />
               </View>
+              <CafeContact />
             </>
           )}
           {ready && tab === 'menu' && (
@@ -143,6 +186,8 @@ function Cafe({ language, onLanguageChange }) {
           {ready && tab === 'cart' && (
             <>
               <Title>سبد سفارش</Title>
+              {hasDraft && <Button label="بازیابی پیش‌نویس در سبد" secondary onPress={restoreDraft} />}
+              {draftStatus === 'بازیابی پیش‌نویس ممکن نشد.' && <Copy>{draftStatus}</Copy>}
               {lines.length === 0 ? (
                 <View style={styles.card}>
                   <Copy>سبدت خالیه.</Copy>
@@ -167,9 +212,35 @@ function Cafe({ language, onLanguageChange }) {
                     <Title>جمع سبد</Title>
                     <Copy style={styles.price}>{money(total)}</Copy>
                   </View>
-                  <Copy style={styles.notice}>این سبد برای مرور انتخاب‌هاست. ارسال سفارش و پرداخت فعلاً فعال نیست.</Copy>
+                  <Button label="مرور نهایی سفارش" onPress={reviewOrder} />
                 </>
               )}
+            </>
+          )}
+          {ready && tab === 'checkout' && (
+            <>
+              <Title>مرور نهایی سفارش</Title>
+              {lines.map(item => (
+                <View key={item.id} style={[styles.card, row, styles.spread]}>
+                  <Title style={styles.textColumn}>{item.name}</Title>
+                  <Copy>{number(item.quantity)}</Copy>
+                  <Copy style={styles.price}>{money(item.subtotal)}</Copy>
+                </View>
+              ))}
+              <View style={[styles.card, row, styles.spread]}>
+                <Title>جمع سبد</Title>
+                <Copy style={styles.price}>{money(total)}</Copy>
+              </View>
+              <Title>توضیحات سفارش</Title>
+              <TextInput value={note} onChangeText={value => { setNote(value); setDraftStatus(null); }}
+                accessibilityLabel={t('توضیحات سفارش')} placeholder={t('یادداشت اختیاری')}
+                maxLength={300} multiline placeholderTextColor={color.soft}
+                style={[styles.deckInput, { minHeight: 88, textAlign: rtl ? 'right' : 'left' }]} />
+              <Button label="ذخیرهٔ پیش‌نویس سفارش" onPress={saveDraft} />
+              {draftStatus && <Copy style={styles.notice}>{draftStatus}</Copy>}
+              <Copy style={styles.notice}>ارسال به صندوق هنوز فعال نیست.</Copy>
+              <Button label="بازگشت به سبد" secondary onPress={() => setTab('cart')} />
+              <CafeContact />
             </>
           )}
           {tab === 'games' && <GameRoom />}
@@ -178,12 +249,14 @@ function Cafe({ language, onLanguageChange }) {
           <View style={[styles.tabs, styles.wrap, !rtl && { flexDirection: 'row' }]}>
             <Button label="خانه" selected={tab === 'home'} secondary={tab !== 'home'} onPress={() => setTab('home')} />
             <Button label="منو" selected={tab === 'menu'} secondary={tab !== 'menu'} onPress={() => setTab('menu')} />
-            <Button label={count ? t('سبد') + ' (' + number(count) + ')' : 'سبد'} selected={tab === 'cart'}
-              secondary={tab !== 'cart'} onPress={() => setTab('cart')} />
+            <Button label={count ? t('سبد') + ' (' + number(count) + ')' : 'سبد'} selected={tab === 'cart' || tab === 'checkout'}
+              secondary={tab !== 'cart' && tab !== 'checkout'} onPress={() => setTab('cart')} />
             <Button label="بازی‌ها" selected={tab === 'games'} secondary={tab !== 'games'} onPress={() => setTab('games')} />
           </View>
         </SafeAreaView>
       </SafeAreaView>
+      <LanguagePicker open={showLanguages} language={language} onClose={() => setShowLanguages(false)}
+        onSelect={code => { onLanguageChange(code); setShowLanguages(false); }} />
     </View>
   );
 }

@@ -443,3 +443,26 @@ const english = Object.fromEntries(`
 وکیل|Lawyer
 سرباز|Soldier
 `.trim().split('\n').map(line => line.split('|')));
+
+const cafeRows = [
+  ['بازیابی پیش‌نویس در سبد', 'Taslağı sepete yükle', 'Вернуть черновик в корзину', 'استعد المسودة في السلة', 'Restore draft to cart'],
+  ['بازیابی پیش‌نویس ممکن نشد.', 'Taslak yüklenemedi.', 'Не удалось восстановить черновик.', 'تعذّر استعادة المسودة.', 'Could not restore the draft.'],
+  ['بستن', 'Kapat', 'Закрыть', 'إغلاق', 'Close'],
+  ['مرور نهایی سفارش', 'Siparişi gözden geçir', 'Проверить заказ', 'مراجعة الطلب', 'Review order'],
+  ['توضیحات سفارش', 'Sipariş notu', 'Комментарий к заказу', 'ملاحظات الطلب', 'Order notes'],
+  ['ذخیرهٔ پیش‌نویس سفارش', 'Sipariş taslağını kaydet', 'Сохранить черновик', 'حفظ مسودة الطلب', 'Save order draft'],
+  ['پیش‌نویس روی این دستگاه ذخیره شد.', 'Taslak bu cihaza kaydedildi.', 'Черновик сохранён на устройстве.', 'تم حفظ المسودة على هذا الجهاز.', 'Draft saved on this device.'],
+  ['ذخیرهٔ پیش‌نویس ممکن نشد.', 'Taslak kaydedilemedi.', 'Не удалось сохранить черновик.', 'تعذّر حفظ المسودة.', 'Could not save the draft.'],
+  ['ارسال به صندوق هنوز فعال نیست.', 'Kasaya gönderme henüz etkin değil.', 'Отправка на кассу пока недоступна.', 'الإرسال إلى صندوق المقهى غير متاح بعد.', 'Sending to the café register is currently unavailable.'],
+  ['بازگشت به سبد', 'Sepete dön', 'Вернуться в корзину', 'العودة إلى السلة', 'Back to cart'],
+  ['ارتباط با بن‌کافه', 'Ben Cafe iletişim', 'Связаться с Бен Кафе', 'التواصل مع بن كافيه', 'Contact Ben Cafe'],
+  ['اینستاگرام', 'Instagram', 'Instagram', 'إنستغرام', 'Instagram'],
+  ['تلگرام', 'Telegram', 'Telegram', 'تلغرام', 'Telegram'],
+  ['تماس با کافه', 'Kafeyi ara', 'Позвонить в кафе', 'اتصل بالمقهى', 'Call the café'],
+  ['اطلاعات تماس هنوز تکمیل نشده است.', 'İletişim bilgileri henüz tamamlanmadı.', 'Контактные данные пока не добавлены.', 'بيانات الاتصال غير مكتملة بعد.', 'Contact details have yet to be added.'],
+  ['باز کردن راه ارتباطی ممکن نشد.', 'İletişim bağlantısı açılamadı.', 'Не удалось открыть ссылку.', 'تعذّر فتح رابط التواصل.', 'Could not open the contact link.'],
+];
+for (const [key, tr, ru, ar, en] of cafeRows) {
+  messages.set(key, [tr, ru, ar]);
+  english[key] = en;
+}
