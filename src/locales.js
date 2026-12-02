@@ -469,3 +469,14 @@ for (const [key, tr, ru, ar, en] of cafeRows) {
   messages.set(key, [tr, ru, ar]);
   english[key] = en;
 }
+
+const deckRows = [
+  ['مستقل', 'Bağımsız', 'Независимые', 'مستقل', 'Independent'],
+  ['نام نقش دلخواه', 'Özel rol adı', 'Название своей роли', 'اسم الدور المخصص', 'Custom role name'],
+  ['افزودن نقش', 'Rol ekle', 'Добавить роль', 'أضف دوراً', 'Add role'],
+  ['باز کردن ماسک بعدی', 'Sonraki maskeyi aç', 'Открыть следующую маску', 'افتح القناع التالي', 'Open next mask'],
+];
+for (const [key, tr, ru, ar, en] of deckRows) {
+  messages.set(key, [tr, ru, ar]);
+  english[key] = en;
+}

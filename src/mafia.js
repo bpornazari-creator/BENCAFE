@@ -1,13 +1,21 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useLanguage } from './language';
 import { shuffleDeck } from './mafia-decks';
 import { MafiaSetup, TableNotes } from './mafia-setup';
 import { RoyalArt } from './royal-art';
 import { Button, Copy, Title, styles } from './ui';
 
+function Role({ role }) {
+  const name = typeof role === 'string' ? role : role.name;
+  return <>
+    <Title style={styles.heroTitle}>{name}</Title>
+    {role.side && <Copy style={styles.center}>{role.side}</Copy>}
+  </>;
+}
+
 export function Mafia() {
-  const { number, t } = useLanguage();
+  const { number, t, rtl } = useLanguage();
   const [session, setSession] = useState(null);
   const [turn, setTurn] = useState({ picks: [], active: null, visible: false });
   const [report, setReport] = useState(false);
@@ -44,7 +52,7 @@ export function Mafia() {
         {report && picks.map((mask, index) => (
           <View key={mask} style={styles.card}>
             <Copy>{number(index + 1)} · {maskLabel(mask)}</Copy>
-            <Title>{roles[mask]}</Title>
+            <Role role={roles[mask]} />
           </View>
         ))}
         {notes && (notes.night.trim() || notes.win.trim()) ? <TableNotes notes={notes} /> : null}
@@ -54,30 +62,48 @@ export function Mafia() {
     );
   }
 
+  function hide() {
+    setTurn(current => ({ ...current, visible: false }));
+  }
+
+  const nextMask = roles.findIndex((_, index) => !picks.includes(index));
   return (
     <View style={styles.hero}>
       <Title style={styles.heroTitle}>تقسیم مخفیانهٔ نقش‌ها</Title>
       <Copy style={styles.center}>{t('بازیکن {player} از {total}', { player: number(picks.length + 1), total: number(roles.length) })}</Copy>
       {active === null ? <>
-        <RoyalArt name="mask" />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('باز کردن ماسک بعدی')} onPress={() => select(nextMask)}>
+          <View pointerEvents="none"><RoyalArt name="mask" /></View>
+        </Pressable>
         <Copy>یکی از ماسک‌های باقی‌مانده را انتخاب کن.</Copy>
-        <View style={[styles.row, styles.wrap]}>
+        <View style={[rtl ? styles.row : styles.ltrRow, styles.wrap]}>
           {roles.map((_, index) => (
             <Button key={index} label={maskLabel(index)} disabled={picks.includes(index)}
               secondary={picks.includes(index)} onPress={() => select(index)} />
           ))}
         </View>
+        <Button label="پایان تقسیم نقش‌ها" secondary onPress={() => setSession(null)} />
       </> : <>
         <Copy style={styles.center}>{maskLabel(active)}</Copy>
-        {visible ? <>
-          <Title style={styles.heroTitle}>{roles[active]}</Title>
-          <Button label="پنهان کردن نقش" onPress={() => setTurn(current => ({ ...current, visible: false }))} />
-        </> : <>
-          <Button label="نفر بعد" onPress={pass} />
-          <Button label="دیدن دوبارهٔ همین نقش" secondary onPress={() => setTurn(current => ({ ...current, visible: true }))} />
-        </>}
+        <Button label="نفر بعد" onPress={pass} disabled={visible} />
+        <Button label="دیدن دوبارهٔ همین نقش" secondary onPress={() => setTurn(current => ({ ...current, visible: true }))} />
       </>}
-      <Button label="پایان تقسیم نقش‌ها" secondary onPress={() => setSession(null)} />
+      <Modal visible={active !== null && visible} transparent animationType="fade" onRequestClose={hide}>
+        <View style={roleModal.backdrop}>
+          <View accessibilityViewIsModal style={[styles.hero, roleModal.panel]}>
+            {active !== null && <>
+              <Copy style={styles.center}>{maskLabel(active)}</Copy>
+              <Role role={roles[active]} />
+            </>}
+            <Button label="پنهان کردن نقش" onPress={hide} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+
+const roleModal = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: '#100809', padding: 20, justifyContent: 'center', alignItems: 'center' },
+  panel: { width: '100%', maxWidth: 420 },
+});

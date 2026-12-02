@@ -104,10 +104,6 @@ export function playerCount(text) {
   return Number.isSafeInteger(result) ? result : 0;
 }
 
-export function parseDeck(text) {
-  return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-}
-
 export function countRoles(deck) {
   const counts = new Map();
   for (const role of deck) counts.set(role, (counts.get(role) ?? 0) + 1);
@@ -121,4 +117,16 @@ export function shuffleDeck(deck, random = Math.random) {
     [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
   }
   return shuffled;
+}
+
+export function adjustDeck(cards, side, name, delta, target) {
+  const count = cards.reduce((sum, card) => sum + card.quantity, 0);
+  if (delta > 0 && count >= target) return cards;
+  const match = cards.find(card => card.name === name && card.side === side);
+  if (!match) return delta > 0 ? [...cards, { side, name, quantity: 1 }] : cards;
+  return cards.flatMap(card => {
+    if (card !== match) return [card];
+    const quantity = card.quantity + delta;
+    return quantity > 0 ? [{ ...card, quantity }] : [];
+  });
 }

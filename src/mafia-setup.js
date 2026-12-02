@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useLanguage } from './language';
-import { countRoles, parseDeck, playerCount, scenarioCounts, scenarios, standardLimit } from './mafia-decks';
+import { DeckBuilder } from './deck-builder';
+import { adjustDeck, countRoles, playerCount, scenarioCounts, scenarios, standardLimit } from './mafia-decks';
 import { RoyalArt } from './royal-art';
 import { Button, color, Copy, Title, styles } from './ui';
 
@@ -24,7 +25,7 @@ export function MafiaSetup({ onStart }) {
   const [count, setCount] = useState(10);
   const [mode, setMode] = useState('ready');
   const [customCount, setCustomCount] = useState('10');
-  const [draft, setDraft] = useState('');
+  const [cards, setCards] = useState([]);
   const [notes, setNotes] = useState({ night: '', win: '' });
   const [review, setReview] = useState(false);
   const scenario = scenarios.find(option => option.id === scenarioId);
@@ -45,7 +46,8 @@ export function MafiaSetup({ onStart }) {
   const name = custom ? (standardCustom ? 'سناریوی اختصاصی بن‌کافه' : 'دک اختصاصی ۱۶ نفر به بالا') : scenario.name;
   const preset = custom ? undefined : scenario.decks[count];
   const target = custom ? playerCount(customCount) : count;
-  const deck = preset ?? parseDeck(draft);
+  const cardCount = cards.reduce((total, card) => total + card.quantity, 0);
+  const deck = preset ?? cards.flatMap(({ name, side, quantity }) => Array(quantity).fill({ name, side }));
   const valid = selectionVisible && deck.length === target && (custom ? (standardCustom ? target >= 5 && target <= standardLimit : target > standardLimit) : counts.includes(target));
   const noteText = notes.night.trim() || notes.win.trim();
   const inputStyle = [styles.deckInput, { textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' }];
@@ -54,7 +56,7 @@ export function MafiaSetup({ onStart }) {
     if (next === mode) return;
     setMode(next);
     setCustomCount(next === 'large' ? '16' : '10');
-    setDraft('');
+    setCards([]);
     setNotes({ night: '', win: '' });
   }
 
@@ -63,24 +65,18 @@ export function MafiaSetup({ onStart }) {
     setScenarioId(option.id);
     const sizes = scenarioCounts(option);
     if (!sizes.includes(count)) setCount(sizes[0]);
-    setDraft('');
+    setCards([]);
   }
 
   function chooseCount(value) {
     if (value === count) return;
     setCount(value);
-    setDraft('');
+    setCards([]);
   }
 
   const deckEditor = (
-    <>
-          {!custom && <Copy>ترکیب آماده برای این تعداد ثبت نشده. فهرست نقش‌های میزت را وارد کن.</Copy>}
-          <Copy>نام هر نقش را در یک خط بنویس. برای چند کارت از یک نقش، آن خط را به همان تعداد تکرار کن.</Copy>
-          <TextInput accessibilityLabel={t('نقش‌های دک')} multiline value={draft} onChangeText={setDraft}
-            placeholder={[t('پدرخوانده'), t('کارآگاه'), t('شهروند')].join('\n')}
-            placeholderTextColor={color.soft} style={inputStyle} />
-          <Copy style={styles.center}>{t('{n} کارت از {total}', { n: number(deck.length), total: number(target) })}</Copy>
-        </>
+    <DeckBuilder cards={cards} count={cardCount} target={target}
+      change={(side, role, delta) => setCards(current => adjustDeck(current, side, role, delta, target))} />
   );
 
   if (review && valid) {
@@ -88,10 +84,10 @@ export function MafiaSetup({ onStart }) {
       <View style={styles.hero}>
         <Title style={styles.heroTitle}>مرور دک نقش‌ها</Title>
         <Copy style={styles.center}>{t(name)} · {t('{n} بازیکن', { n: number(target) })}</Copy>
-        {countRoles(deck).map(([role, total]) => (
-          <View key={role} style={[styles.card, row, styles.spread]}>
-            <Copy style={styles.textColumn}>{role}</Copy>
-            <Copy>{number(total)}</Copy>
+        {(preset ? countRoles(preset).map(([name, quantity]) => ({ name, quantity })) : cards).map(({ name: role, side, quantity }) => (
+          <View key={JSON.stringify([side, role])} style={[styles.card, row, styles.spread]}>
+            <Copy style={styles.textColumn}>{side ? t(side) + ' · ' + t(role) : role}</Copy>
+            <Copy>{number(quantity)}</Copy>
           </View>
         ))}
         {!!noteText && <TableNotes notes={notes} />}
