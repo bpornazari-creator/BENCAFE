@@ -60,6 +60,7 @@ function Cafe({ language, onLanguageChange }) {
   const [note, setNote] = useState('');
   const [draftStatus, setDraftStatus] = useState(null);
   const [hasDraft, setHasDraft] = useState(false);
+  const [confirmRestore, setConfirmRestore] = useState(false);
 
   useEffect(() => {
     try {
@@ -116,6 +117,7 @@ function Cafe({ language, onLanguageChange }) {
   }
 
   function restoreDraft() {
+    setConfirmRestore(false);
     try {
       const draft = JSON.parse(storage.getItemSync(draftKey) ?? 'null');
       if (!Array.isArray(draft?.items)) return;
@@ -186,7 +188,13 @@ function Cafe({ language, onLanguageChange }) {
           {ready && tab === 'cart' && (
             <>
               <Title>سبد سفارش</Title>
-              {hasDraft && <Button label="بازیابی پیش‌نویس در سبد" secondary onPress={restoreDraft} />}
+              {hasDraft && !confirmRestore && <Button label="بازیابی پیش‌نویس در سبد" secondary
+                onPress={() => lines.length ? setConfirmRestore(true) : restoreDraft()} />}
+              {confirmRestore && <View style={styles.card}>
+                <Copy>پیش‌نویس جایگزین اقلام فعلی سبد می‌شود.</Copy>
+                <Button label="جایگزینی سبد" onPress={restoreDraft} />
+                <Button label="انصراف" secondary onPress={() => setConfirmRestore(false)} />
+              </View>}
               {draftStatus === 'بازیابی پیش‌نویس ممکن نشد.' && <Copy>{draftStatus}</Copy>}
               {lines.length === 0 ? (
                 <View style={styles.card}>

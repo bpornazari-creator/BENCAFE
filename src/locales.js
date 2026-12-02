@@ -445,6 +445,9 @@ const english = Object.fromEntries(`
 `.trim().split('\n').map(line => line.split('|')));
 
 const cafeRows = [
+  ['پیش‌نویس جایگزین اقلام فعلی سبد می‌شود.', 'Taslak sepetteki mevcut ürünlerin yerini alır.', 'Черновик заменит текущие товары в корзине.', 'ستحل المسودة محل الأصناف الحالية في السلة.', 'The draft will replace the current cart items.'],
+  ['جایگزینی سبد', 'Sepeti değiştir', 'Заменить корзину', 'استبدال السلة', 'Replace cart'],
+  ['انصراف', 'İptal', 'Отмена', 'إلغاء', 'Cancel'],
   ['بازیابی پیش‌نویس در سبد', 'Taslağı sepete yükle', 'Вернуть черновик в корзину', 'استعد المسودة في السلة', 'Restore draft to cart'],
   ['بازیابی پیش‌نویس ممکن نشد.', 'Taslak yüklenemedi.', 'Не удалось восстановить черновик.', 'تعذّر استعادة المسودة.', 'Could not restore the draft.'],
   ['بستن', 'Kapat', 'Закрыть', 'إغلاق', 'Close'],
