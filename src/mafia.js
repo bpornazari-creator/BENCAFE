@@ -4,7 +4,7 @@ import { useLanguage } from './language';
 import { shuffleDeck } from './mafia-decks';
 import { MafiaSetup, TableNotes } from './mafia-setup';
 import { RoyalArt } from './royal-art';
-import { Button, color, Copy, Title, styles } from './ui';
+import { Button, Copy, Title, styles } from './ui';
 
 function Role({ role }) {
   const name = typeof role === 'string' ? role : role.name;
@@ -76,7 +76,7 @@ export function Mafia() {
           <View pointerEvents="none"><RoyalArt name="mask" /></View>
         </Pressable>
         <Copy>یکی از ماسک‌های باقی‌مانده را انتخاب کن.</Copy>
-        <View style={[rtl ? styles.row : styles.ltrRow, styles.wrap]}>
+        <View style={[rtl ? styles.row : styles.ltrRow, styles.wrap, roleModal.maskGrid]}>
           {roles.map((_, index) => {
             const used = picks.includes(index);
             return (
@@ -84,9 +84,8 @@ export function Mafia() {
                 accessibilityLabel={maskLabel(index)} accessibilityState={{ disabled: used }}
                 disabled={used} onPress={() => select(index)}
                 style={({ pressed }) => [roleModal.maskTile, (used || pressed) && styles.dim]}>
-                <Image source={require('./art/royal-mask.jpg')} resizeMode="cover"
+                <Image source={require('./art/gold-mask.png')} resizeMode="contain"
                   accessible={false} style={roleModal.maskImage} />
-                <Copy style={styles.center}>{number(index + 1)}</Copy>
               </Pressable>
             );
           })}
@@ -114,10 +113,8 @@ export function Mafia() {
 
 const roleModal = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: '#100809', padding: 20, justifyContent: 'center', alignItems: 'center' },
-  maskTile: {
-    width: '30%', minHeight: 66, overflow: 'hidden', borderRadius: 10,
-    borderWidth: 1, borderColor: color.line, backgroundColor: color.card,
-  },
-  maskImage: { width: '100%', aspectRatio: 1.65 },
+  maskGrid: { justifyContent: 'center', gap: 6 },
+  maskTile: { width: 74, height: 50, alignItems: 'center', justifyContent: 'center' },
+  maskImage: { width: 70, height: 46 },
   panel: { width: '100%', maxWidth: 420 },
 });
