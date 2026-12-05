@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useLanguage } from './language';
 import { DeckBuilder } from './deck-builder';
-import { adjustDeck, countRoles, playerCount, scenarioCounts, scenarios, standardLimit } from './mafia-decks';
+import { adjustDeck, countRoles, scenarioCounts, scenarios } from './mafia-decks';
 import { RoyalArt } from './royal-art';
 import { Button, color, Copy, Title, styles } from './ui';
 
@@ -16,6 +16,9 @@ export function TableNotes({ notes }) {
   );
 }
 
+const localTableSizes = [10, 12];
+const allowedSizes = option => scenarioCounts(option).filter(size => localTableSizes.includes(size));
+
 export function MafiaSetup({ onStart }) {
   const { t, number, rtl } = useLanguage();
   const row = rtl ? styles.row : styles.ltrRow;
@@ -24,38 +27,37 @@ export function MafiaSetup({ onStart }) {
   const [scenarioId, setScenarioId] = useState('classic');
   const [count, setCount] = useState(10);
   const [mode, setMode] = useState('ready');
-  const [customCount, setCustomCount] = useState('10');
+  const [customCount, setCustomCount] = useState(10);
   const [cards, setCards] = useState([]);
   const [notes, setNotes] = useState({ night: '', win: '' });
   const [review, setReview] = useState(false);
   const scenario = scenarios.find(option => option.id === scenarioId);
-  const counts = scenarioCounts(scenario);
+  const counts = allowedSizes(scenario);
   const search = query.trim().toLocaleLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک');
   const matches = scenarios.filter(option => {
-    const sizes = scenarioCounts(option);
+    const sizes = allowedSizes(option);
     const group = filter === 'all' ||
       (filter === 'fixed' && sizes.length === 1) ||
       (filter === 'flexible' && sizes.length > 1) ||
       (filter === 'preset' && Object.keys(option.decks).length > 0) ||
       (filter === 'manual' && sizes.some(size => !option.decks[size]));
-    return group && [option.name, t(option.name)].some(title => title.toLocaleLowerCase().includes(search));
+    return sizes.length > 0 && group && [option.name, t(option.name)].some(title => title.toLocaleLowerCase().includes(search));
   });
   const custom = mode !== 'ready';
   const selectionVisible = custom || matches.some(option => option.id === scenarioId);
-  const standardCustom = mode === 'club';
-  const name = custom ? (standardCustom ? 'سناریوی اختصاصی بن‌کافه' : 'دک اختصاصی ۱۶ نفر به بالا') : scenario.name;
+  const name = custom ? 'سناریوی اختصاصی بن‌کافه' : scenario.name;
   const preset = custom ? undefined : scenario.decks[count];
-  const target = custom ? playerCount(customCount) : count;
+  const target = custom ? customCount : count;
   const cardCount = cards.reduce((total, card) => total + card.quantity, 0);
   const deck = preset ?? cards.flatMap(({ name, side, quantity }) => Array(quantity).fill({ name, side }));
-  const valid = selectionVisible && deck.length === target && (custom ? (standardCustom ? target >= 5 && target <= standardLimit : target > standardLimit) : counts.includes(target));
+  const valid = selectionVisible && deck.length === target && (custom ? localTableSizes.includes(target) : counts.includes(target));
   const noteText = notes.night.trim() || notes.win.trim();
   const inputStyle = [styles.deckInput, { textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' }];
 
   function chooseMode(next) {
     if (next === mode) return;
     setMode(next);
-    setCustomCount(next === 'large' ? '16' : '10');
+    setCustomCount(10);
     setCards([]);
     setNotes({ night: '', win: '' });
   }
@@ -63,7 +65,7 @@ export function MafiaSetup({ onStart }) {
   function chooseScenario(option) {
     if (option.id === scenarioId) return;
     setScenarioId(option.id);
-    const sizes = scenarioCounts(option);
+    const sizes = allowedSizes(option);
     if (!sizes.includes(count)) setCount(sizes[0]);
     setCards([]);
   }
@@ -105,7 +107,6 @@ export function MafiaSetup({ onStart }) {
         {[
           ['ready', 'سناریوی آماده'],
           ['club', 'سناریوی اختصاصی بن‌کافه'],
-          ['large', 'دک اختصاصی ۱۶ نفر به بالا'],
         ].map(([value, label]) => (
           <Button key={value} label={label} secondary={mode !== value}
             selected={mode === value} onPress={() => chooseMode(value)} />
@@ -114,10 +115,18 @@ export function MafiaSetup({ onStart }) {
       {custom ? (
         <>
           <Title>تعداد هدف</Title>
-          <TextInput accessibilityLabel={t('تعداد هدف')} keyboardType="number-pad"
-            value={customCount} onChangeText={setCustomCount} maxLength={3}
-            style={[inputStyle, { minHeight: 48 }]} />
-          {standardCustom && <Copy>{t('{n} بازیکن', { n: number(5) + '–' + number(15) })}</Copy>}
+          <View style={[row, styles.wrap]}>
+            {localTableSizes.map(size => (
+              <Button key={size} label={number(size)}
+                hint={t('{n} بازیکن', { n: number(size) })}
+                selected={customCount === size} secondary={customCount !== size}
+                onPress={() => {
+                  if (customCount === size) return;
+                  setCustomCount(size);
+                  setCards([]);
+                }} />
+            ))}
+          </View>
         </>
       ) : (
         <>
