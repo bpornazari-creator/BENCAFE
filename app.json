@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "بن‌کافه",
+    "name": "بن‌کافه شخصی",
     "slug": "bencafe",
-    "version": "1.0.11",
+    "version": "1.0.12",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "bankcafe",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.bankcafe.app",
-      "versionCode": 12,
+      "versionCode": 13,
       "adaptiveIcon": {
         "foregroundImage": "./src/art/launcher-logo.png",
         "backgroundColor": "#210c13"
@@ -23,7 +23,8 @@
     },
     "plugins": [
       "expo-sqlite",
-      "expo-font"
+      "expo-font",
+      "./src/android-preview/with-owner-preview.js"
     ],
     "owner": "behnampornazaris-team",
     "extra": {
