@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { gunzipSync } = require('node:zlib');
 const { withDangerousMod, withMainActivity } = require('expo/config-plugins');
 
 module.exports = config => {
@@ -15,7 +16,8 @@ module.exports = config => {
   return withDangerousMod(config, ['android', async mod => {
     const destination = path.join(mod.modRequest.platformProjectRoot, 'app/src/main/assets');
     await fs.mkdir(destination, { recursive: true });
-    await fs.copyFile(path.join(__dirname, 'index.html.gz'), path.join(destination, 'bencafe.html.gz'));
+    const compressed = await fs.readFile(path.join(__dirname, 'index.html.gz'));
+    await fs.writeFile(path.join(destination, 'bencafe.html'), gunzipSync(compressed));
     return mod;
   }]);
 };
@@ -32,7 +34,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import java.util.zip.GZIPInputStream
 
 class MainActivity : Activity() {
   private val preview = "https://appassets.androidplatform.net/bencafe/"
@@ -49,7 +50,7 @@ class MainActivity : Activity() {
     page.webViewClient = object : WebViewClient() {
       override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
         if (request.url.toString() == preview) {
-          return WebResourceResponse("text/html", "UTF-8", GZIPInputStream(assets.open("bencafe.html.gz")))
+          return WebResourceResponse("text/html", "UTF-8", assets.open("bencafe.html"))
         }
         return WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), null)
       }
