@@ -4,6 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [expo-starter]
+  pull_request:
+    branches: [expo-starter]
+    paths:
+      - App.js
+      - src/**
+      - app.json
+      - package.json
+      - package-lock.json
+      - .github/workflows/native-builds.yml
 
 permissions:
   contents: read

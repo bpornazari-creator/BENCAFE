@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+dist/
+android/
+ios/
+# @generated expo skills start
+.agents/skills/expo-sqlite
+# @generated expo skills end
