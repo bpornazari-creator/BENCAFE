@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "بن‌کافه شخصی",
+    "name": "بن‌کافه مهمان",
     "slug": "bencafe",
-    "version": "1.0.12",
+    "version": "1.0.13",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "scheme": "bankcafe",
+    "scheme": "bencafeguest",
     "experiments": {
       "baseUrl": "/BENCAFE"
     },
@@ -14,8 +14,8 @@
       "bundleIdentifier": "com.bankcafe.app"
     },
     "android": {
-      "package": "com.bankcafe.app",
-      "versionCode": 13,
+      "package": "com.bankcafe.guest",
+      "versionCode": 14,
       "adaptiveIcon": {
         "foregroundImage": "./src/art/launcher-logo.png",
         "backgroundColor": "#210c13"
