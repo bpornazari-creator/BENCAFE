@@ -2,7 +2,7 @@
   "expo": {
     "name": "بن‌کافه شخصی",
     "slug": "bencafe",
-    "version": "1.0.12",
+    "version": "1.0.14",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "bankcafe",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.bankcafe.app",
-      "versionCode": 13,
+      "versionCode": 15,
       "adaptiveIcon": {
         "foregroundImage": "./src/art/launcher-logo.png",
         "backgroundColor": "#210c13"

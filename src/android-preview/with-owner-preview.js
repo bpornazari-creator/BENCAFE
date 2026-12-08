@@ -18,6 +18,7 @@ module.exports = config => {
     await fs.mkdir(destination, { recursive: true });
     const compressed = await fs.readFile(path.join(__dirname, 'index.html.gz'));
     await fs.writeFile(path.join(destination, 'bencafe.html'), gunzipSync(compressed));
+    await fs.cp(path.join(__dirname, 'public'), path.join(destination, 'bencafe-web'), { recursive: true });
     return mod;
   }]);
 };
@@ -36,12 +37,16 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
-  private val preview = "https://appassets.androidplatform.net/bencafe/"
+  private val assetHost = "appassets.androidplatform.net"
+  private val preview = "https://" + assetHost + "/bencafe/"
+  private val gamePages = setOf("/games/backgammon.html", "/games/four-lines.html")
+  private val staticPath = Regex("/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+")
+  private lateinit var page: WebView
   private var imageResult: ValueCallback<Array<Uri>>? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    val page = WebView(this)
+    page = WebView(this)
     page.settings.javaScriptEnabled = true
     page.settings.domStorageEnabled = true
     page.settings.allowFileAccess = false
@@ -49,15 +54,35 @@ class MainActivity : Activity() {
     page.addJavascriptInterface(ScenarioShare(), "BenCafeAndroid")
     page.webViewClient = object : WebViewClient() {
       override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
-        if (request.url.toString() == preview) {
-          return WebResourceResponse("text/html", "UTF-8", assets.open("bencafe.html"))
+        val url = request.url
+        val path = url.path.orEmpty()
+        if (isLocal(url)) {
+          if (path == "/bencafe/") {
+            return WebResourceResponse("text/html", "UTF-8", assets.open("bencafe.html"))
+          }
+          if (staticPath.matches(path)) {
+            val type = when (path.substringAfterLast('.')) {
+              "html" -> "text/html"
+              "mjs", "js" -> "text/javascript"
+              "png" -> "image/png"
+              "ttf" -> "font/ttf"
+              else -> null
+            }
+            if (type != null) {
+              val stream = runCatching { assets.open("bencafe-web" + path) }.getOrNull()
+              if (stream != null) {
+                val charset = if (type.startsWith("text/")) "UTF-8" else null
+                return WebResourceResponse(type, charset, stream)
+              }
+            }
+          }
         }
         return WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), null)
       }
 
       override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val url = request.url
-        if (url.toString() == preview) return false
+        if (isLocal(url)) return url.path != "/bencafe/" && url.path !in gamePages
         if (request.isForMainFrame && url.scheme in setOf("https", "tel", "mailto")) {
           runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
         }
@@ -81,6 +106,14 @@ class MainActivity : Activity() {
     }
     setContentView(page)
     page.loadUrl(preview)
+  }
+
+  private fun isLocal(url: Uri): Boolean =
+    url.scheme == "https" && url.host == assetHost && url.port == -1
+
+  @Suppress("DEPRECATION")
+  override fun onBackPressed() {
+    if (page.canGoBack()) page.goBack() else super.onBackPressed()
   }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

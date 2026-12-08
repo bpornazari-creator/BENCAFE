@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>چهارسو | بِن‌کافه</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#210c13;color:#fff0d4;font:1rem/1.7 system-ui,sans-serif}
+main{width:min(100%,440px);padding:20px;margin:auto}a{color:#ffd689}h1{color:#ffd689}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0}
+button{color:inherit;background:#492033;border:1px solid #aa7144;border-radius:10px;font:inherit;min-height:44px;padding:8px;cursor:pointer}
+#board button{aspect-ratio:1;font-size:clamp(22px,6vw,35px);line-height:1;padding:2px}
+#board button[data-stone="gold"]{color:#ffd689}#board button[data-stone="ruby"]{color:#ff749b}
+#board button:disabled{cursor:default}
+</style>
+<main>
+<a href="/bencafe/">بازگشت به بِن‌کافه</a>
+<h1>چهارسو</h1>
+<p>دونفره روی یک دستگاه. یکی‌درمیان مهره بذارید و چهار مهرهٔ هم‌رنگ رو در یک خط بچینید. خانهٔ وسط بسته‌ست.</p>
+<p id="turn" role="status"></p><div id="board" aria-label="صفحهٔ چهارسو"></div>
+<button id="new">بازی جدید</button><p id="notice" role="alert"></p>
+</main>
+<script type="module">
+const key='bencafe.four-lines.v1';
+const reset=()=>({board:Array.from({length:25},(_,i)=>i===12?'block':null),turn:'gold'});
+const get=id=>document.getElementById(id);
+const names={gold:'طلایی',ruby:'یاقوتی'};
+let game=reset();
+try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved?.board?.length===25&&saved.board[12]==='block'&&
+    saved.board.every((x,i)=>i===12||x===null||Object.hasOwn(names,x))&&Object.hasOwn(names,saved.turn)) game=saved;
+}catch{get('notice').textContent='ذخیرهٔ قبلی باز نشد.';}
+function winner(board){
+  for(let i=0;i<25;i++){
+    const color=board[i];
+    if(!Object.hasOwn(names,color))continue;
+    for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]){
+      const x=i%5,y=Math.floor(i/5);
+      if(x+3*dx<0||x+3*dx>=5||y+3*dy>=5)continue;
+      if([1,2,3].every(n=>board[i+n*(dx+dy*5)]===color))return color;
+    }
+  }
+  return null;
+}
+function save(next){
+  game=next;
+  try {localStorage.setItem(key,JSON.stringify(next));get('notice').textContent='';}
+  catch {get('notice').textContent='ذخیره انجام نشد. بازی تا وقتی صفحه بازه ادامه پیدا می‌کنه.';}
+  draw();
+}
+function draw(){
+  const won=winner(game.board);
+  const drawGame=!game.board.includes(null);
+  get('turn').textContent=won?'برنده: '+names[won]:drawGame?'مساوی':'نوبت '+names[game.turn];
+  get('board').replaceChildren(...game.board.map((stone,index)=>{
+    const button=document.createElement('button');
+    button.disabled=stone!==null||!!won;
+    button.dataset.stone=stone??'empty';
+    button.textContent=stone==='block'?'◆':stone?'●':'';
+    button.setAttribute('aria-label','خانهٔ '+(index+1).toLocaleString('fa')+'، '+(names[stone]??(stone?'بسته':'خالی')));
+    button.onclick=()=>{
+      if(game.board[index]!==null||winner(game.board))return;
+      const board=[...game.board];board[index]=game.turn;
+      save({board,turn:game.turn==='gold'?'ruby':'gold'});
+    };
+    return button;
+  }));
+}
+get('new').onclick=()=>{
+  if(winner(game.board)||!game.board.some(stone=>Object.hasOwn(names,stone))||confirm('بازی فعلی جایگزین بشه؟'))save(reset());
+};
+draw();
+</script>
+</html>

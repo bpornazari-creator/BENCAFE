@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تخت‌نرد بِن‌کافه</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#170c13;color:#fff0d4;font:1rem/1.6 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:16px} h1{color:#ffd588} button{min-height:44px;font:inherit;cursor:pointer;border:1px solid #ad794b;border-radius:8px;color:inherit;background:#351c29}
+button:disabled{opacity:.52} .board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;background:#a97144;padding:6px;border-radius:9px;direction:ltr}
+.point{min-height:92px;border-radius:3px;padding:1px;background:#392215;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:.82rem}
+.point:nth-child(odd){background:#6e382e}.point.available{outline:2px solid #ffdb80;outline-offset:-2px}.point[aria-pressed=true]{background:#8c571a}
+.token{font-size:.92rem;font-weight:bold}.white{color:#fff3dd}.black{color:#141019;background:#efa792;border-radius:6px;padding:0 2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.actions button{padding:4px 10px}
+</style>
+<main><h1>تخت‌نرد</h1>
+<p>دونفره روی یک دستگاه. تاس بنداز، نقطهٔ مهره رو انتخاب کن و بعد مقصد رو بزن.</p>
+<p id="status" role="status"></p><p id="error" role="alert"></p>
+<div class="board" id="board" aria-label="صفحهٔ تخت‌نرد"></div>
+<div class="actions"><button id="bar">ورود مهره از بار</button><button id="off">خارج کردن مهره</button></div>
+<div class="actions"><button id="roll">تاس بنداز</button><button id="new">بازی جدید</button></div>
+</main>
+<script type="module">
+import {newGame,legalMoves,roll,play} from './backgammon.mjs';
+const key='bencafe.backgammon.v1';
+const get=id=>document.getElementById(id);
+const number=new Intl.NumberFormat('fa');
+const names=['سفید','مشکی'];
+const order=[...Array.from({length:12},(_,i)=>12+i),...Array.from({length:12},(_,i)=>11-i)];
+let game=newGame(), choice=null;
+try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved&&saved.points?.length===24&&saved.bar?.length===2&&saved.off?.length===2&&
+    [0,1].includes(saved.turn)&&Array.isArray(saved.dice)) game=saved;
+}catch{get('error').textContent='ذخیرهٔ قبلی باز نشد.';}
+function draw(){
+  const moves=legalMoves(game);
+  get('status').textContent=(game.winner!==null?'برنده: '+names[game.winner]:
+    game.opening?'برای تعیین بازیکن شروع‌کننده تاس بنداز.':'نوبت '+names[game.turn]+(game.dice.length?' · تاس: '+game.dice.map(x=>number.format(x)).join('، '):''))
+    +' · مهره‌های خارج‌شده: '+game.off.map(x=>number.format(x)).join(' / ');
+  get('roll').disabled=game.winner!==null||game.dice.length>0;
+  get('bar').disabled=!game.bar[game.turn]||!moves.length;
+  get('off').disabled=!moves.some(m=>m.from===choice&&m.to===-2);
+  get('board').replaceChildren(...order.map(i=>{
+    const button=document.createElement('button');
+    button.className='point';button.setAttribute('aria-pressed',String(i===choice));
+    button.classList.toggle('available',moves.some(m=>choice===null?m.from===i:m.to===i&&m.from===choice));
+    button.textContent=number.format(i+1);
+    const n=game.points[i];
+    if(n){const token=document.createElement('span');token.className='token '+(n>0?'white':'black');
+      token.textContent='● '+number.format(Math.abs(n));button.append(token);}
+    button.setAttribute('aria-label','خانهٔ '+number.format(i+1)+(n?'، '+number.format(Math.abs(n))+' مهرهٔ '+names[Number(n<0)] : '، خالی'));
+    button.onclick=()=>select(i);
+    return button;
+  }));
+}
+function save(next){
+  try{localStorage.setItem(key,JSON.stringify(next));get('error').textContent='';}
+  catch{get('error').textContent='مرورگر اجازهٔ ذخیره نمی‌دهد. بازی تا وقتی صفحه باز است ادامه دارد.';}
+  game=next;choice=null;draw();
+}
+function select(i){
+  const moves=legalMoves(game);
+  const move=moves.find(m=>m.from===choice&&m.to===i);
+  if(move)save(play(game,move));
+  else {choice=moves.some(m=>m.from===i)?i:null;draw();}
+}
+function die(){
+  const b=new Uint8Array(1);
+  do crypto.getRandomValues(b);while(b[0]>=252);
+  return b[0]%6+1;
+}
+get('bar').onclick=()=>{choice=game.turn===0?24:-1;draw();};
+get('off').onclick=()=>select(-2);
+get('roll').onclick=()=>{
+  const next=roll(game,die(),die());
+  if(next===game){get('error').textContent='تاس شروع مساوی شد. دوباره تاس بنداز.';return;}
+  save(next);
+};
+get('new').onclick=()=>{
+  if(game.opening||game.winner!==null||confirm('بازی فعلی با بازی تازه جایگزین می‌شه. ادامه می‌دی؟'))save(newGame());
+};
+draw();
+</script>
+</html>

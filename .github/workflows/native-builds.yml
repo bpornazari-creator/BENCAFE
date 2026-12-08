@@ -3,7 +3,7 @@ name: Native mobile trial builds
 on:
   workflow_dispatch:
   push:
-    branches: [expo-starter]
+    branches: [expo-starter, bencafe-android-final-preview]
   pull_request:
     branches: [expo-starter]
     paths:
@@ -74,6 +74,7 @@ jobs:
           retention-days: 14
 
   ios-simulator:
+    if: github.ref_name != 'bencafe-android-final-preview'
     name: iOS simulator build
     runs-on: macos-26
     steps:
