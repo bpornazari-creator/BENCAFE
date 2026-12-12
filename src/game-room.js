@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useLanguage } from './language';
 import { Mafia } from './mafia';
 import { shuffleDeck } from './mafia-decks';
@@ -191,9 +191,26 @@ function TimedChallenge({ mime }) {
 
 export function GameRoom({ initialGame = null }) {
   const [game, setGame] = useState(initialGame);
+  const [onlineError, setOnlineError] = useState(false);
+  const onlineUrl = process.env.EXPO_PUBLIC_BENCAFE_ROOM_URL;
   if (!game) {
     return <>
       <Title style={styles.heroTitle}>بازی‌های بن‌کافه</Title>
+      {onlineUrl?.startsWith('https://') && (
+        <View style={styles.card}>
+          <Title>تالار آنلاین بن‌کافه</Title>
+          <Copy>با کد دعوت یک بازی دونفرهٔ رولت کارت شروع کنید.</Copy>
+          <Button label="ورود به تالار آنلاین" onPress={async () => {
+            setOnlineError(false);
+            try {
+              await Linking.openURL(onlineUrl);
+            } catch {
+              setOnlineError(true);
+            }
+          }} />
+          {onlineError && <Copy>باز کردن تالار آنلاین ممکن نشد.</Copy>}
+        </View>
+      )}
       {games.map(({ id, title, detail }) => (
         <View key={id} style={styles.card}>
           <Title>{title}</Title>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تالار آنلاین بن‌کافه</title>
+<style>
+  :root { color-scheme: dark; font: 1.1rem/1.7 system-ui, sans-serif; background: #210c13; color: #fff4d9; }
+  body { margin: 0; }
+  header { min-height: 15rem; display: grid; place-items: end center; background: linear-gradient(transparent, #210c13), url('/palace.jpg') center 43% / cover; }
+  main { max-width: 34rem; margin: auto; padding: 1rem; }
+  section, form { padding: 1rem; border: 1px solid #9a7441; border-radius: 1rem; background: #35141e; }
+  label, input { display: block; }
+  input, button { margin: .35rem 0 .75rem; padding: .6rem; font: inherit; border-radius: .5rem; border: 1px solid #9a7441; }
+  input { width: 100%; box-sizing: border-box; }
+  button { background: #f1ca78; color: #210c13; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  output { display: block; margin-block: .6rem; }
+</style>
+<header><h1>تالار آنلاین بن‌کافه</h1></header>
+<main>
+  <form id="entrance">
+    <h2>رولت روسی دو نفره</h2>
+    <label for="name">نام بازیکن</label>
+    <input id="name" required maxlength="32" autocomplete="nickname">
+    <button value="create">ساخت اتاق</button>
+    <label for="code">کد دعوت</label>
+    <input id="code" maxlength="8" dir="ltr" autocapitalize="characters" spellcheck="false">
+    <button value="join">پیوستن به اتاق</button>
+  </form>
+  <section id="table" hidden>
+    <h2>میز دو نفره</h2>
+    <p>کد دعوت <bdi id="invite"></bdi></p>
+    <p id="players"></p>
+    <output id="state" aria-live="polite"></output>
+    <button id="draw" type="button">رو کردن کارت</button>
+    <button id="restart" type="button" hidden>دور تازه</button>
+    <button id="leave" type="button">بازگشت به ورودی</button>
+  </section>
+  <output id="message" aria-live="polite"></output>
+</main>
+<script type="module">
+const element = id => document.getElementById(id);
+const form = element('entrance');
+const message = element('message');
+let session;
+let room;
+let pending = false;
+let refreshing = false;
+try { session = JSON.parse(sessionStorage.getItem('bencafe.room')); } catch {}
+
+function render() {
+  form.hidden = Boolean(room);
+  element('table').hidden = !room;
+  if (!room) return;
+  element('invite').textContent = room.code;
+  element('players').textContent = room.players.join(' · ');
+  element('state').textContent = room.players.length < 2 ? 'در انتظار بازیکن دوم' :
+    room.winner !== null ? room.players[room.winner] + ' برنده شد.' :
+    'نوبت ' + room.players[room.turn] + ' است. کارت باقی‌مانده: ' + room.remaining.toLocaleString('fa');
+  element('draw').disabled = pending || room.players.length < 2 || room.winner !== null || room.seat !== room.turn;
+  element('restart').hidden = room.winner === null || room.seat !== 0;
+  element('restart').disabled = pending;
+}
+
+function leave() {
+  session = null;
+  room = null;
+  try { sessionStorage.removeItem('bencafe.room'); } catch {}
+  render();
+}
+
+async function api(path, payload) {
+  const response = await fetch('/api/rooms' + path, {
+    method: payload ? 'POST' : 'GET',
+    headers: {
+      ...(payload ? { 'Content-Type': 'application/json' } : {}),
+      ...(session ? { Authorization: 'Bearer ' + session.token } : {}),
+    },
+    body: payload ? JSON.stringify(payload) : undefined,
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!response.ok) throw Object.assign(new Error('Room request failed'), { status: response.status });
+  return response.json();
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (pending) return;
+  const join = event.submitter?.value === 'join';
+  const code = element('code').value.trim().toUpperCase();
+  if (join && !/^[A-F0-9]{8}$/.test(code)) {
+    message.textContent = 'کد هشت‌نویسه‌ای دعوت را وارد کنید.';
+    return;
+  }
+  pending = true;
+  try {
+    const next = await api(join ? '/' + code + '/join' : '', { name: element('name').value });
+    session = { code: next.code, token: next.token };
+    room = next;
+    try { sessionStorage.setItem('bencafe.room', JSON.stringify(session)); } catch {}
+    message.textContent = '';
+  } catch (error) {
+    message.textContent = error.status === 404 ? 'اتاق پیدا نشد یا منقضی شده است.' :
+      error.status === 409 ? 'ظرفیت اتاق تکمیل است.' : 'اتصال برقرار نشد. دوباره تلاش کنید.';
+  } finally {
+    pending = false;
+    render();
+  }
+});
+
+async function refresh() {
+  if (!session || refreshing || pending) return;
+  const current = session;
+  refreshing = true;
+  try {
+    const next = await api('/' + current.code);
+    if (current !== session) return;
+    if (!room || next.revision >= room.revision) room = next;
+    message.textContent = '';
+    render();
+  } catch (error) {
+    if (current !== session) return;
+    if ([403, 404].includes(error.status)) {
+      leave();
+      message.textContent = 'این اتاق دیگر در دسترس نیست.';
+    } else {
+      message.textContent = 'اتصال موقتاً قطع شد. در حال تلاش دوباره…';
+    }
+  } finally {
+    refreshing = false;
+  }
+}
+
+async function play(action) {
+  if (pending || !room) return;
+  const current = session;
+  pending = true;
+  render();
+  try {
+    const next = await api('/' + room.code + '/' + action, { revision: room.revision });
+    if (current === session && next.revision >= room.revision) room = next;
+  } catch {
+    if (current === session) message.textContent = 'وضعیت میز در حال به‌روزرسانی است.';
+  } finally {
+    pending = false;
+    render();
+    refresh();
+  }
+}
+
+element('draw').onclick = () => play('draw');
+element('restart').onclick = () => play('restart');
+element('leave').onclick = () => { leave(); message.textContent = ''; };
+setInterval(refresh, 2000);
+refresh();
+</script>
+</html>
