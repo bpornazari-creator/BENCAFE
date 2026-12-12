@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رولت روسی | بن‌کافه</title>
+<style>
+  body { margin: 0; background: #210c13; color: #fff4d9; font: 1.15rem/1.7 system-ui, sans-serif; }
+  main { max-width: 32rem; margin: auto; padding: 1.5rem; }
+  a { color: #f1ca78; }
+  section { border: 1px solid #9a7441; border-radius: 1rem; padding: 1.25rem; background: #35141e; }
+  button { display: block; width: 100%; padding: .8rem; margin-top: .75rem; border-radius: .6rem; font: inherit; }
+  #reveal { background: #f1ca78; color: #210c13; }
+  #reveal:disabled { opacity: .5; }
+</style>
+<main>
+  <a href="/bencafe/">بازگشت به بن‌کافه</a>
+  <h1>رولت روسی</h1>
+  <section>
+    <p>دو نفر نوبتی کارت رو می‌کنند. از شش کارت، یکی کارت حذف است. کسی که کارت حذف را رو کند، این دور را می‌بازد.</p>
+    <p id="status" role="status"></p>
+    <button id="reveal" type="button">رو کردن کارت</button>
+    <button id="reset" type="button">دور تازه</button>
+  </section>
+</main>
+<script>
+  const status = document.getElementById('status');
+  const reveal = document.getElementById('reveal');
+  const number = new Intl.NumberFormat('fa');
+  let drawn, losingCard, player, finished;
+
+  function reset() {
+    drawn = 0;
+    losingCard = Math.floor(Math.random() * 6) + 1;
+    player = 1;
+    finished = false;
+    reveal.disabled = false;
+    status.textContent = 'نوبت بازیکن ۱ است. ۶ کارت باقی مانده.';
+  }
+
+  reveal.addEventListener('click', () => {
+    if (finished) return;
+    drawn += 1;
+    if (drawn === losingCard) {
+      finished = true;
+      status.textContent = 'کارت حذف! بازیکن ' + number.format(3 - player) + ' برندهٔ این دور شد.';
+      reveal.disabled = true;
+      document.getElementById('reset').focus();
+      return;
+    }
+    player = 3 - player;
+    status.textContent = 'کارت خالی بود. نوبت بازیکن ' + number.format(player) +
+      ' است. ' + number.format(6 - drawn) + ' کارت باقی مانده.';
+  });
+  document.getElementById('reset').addEventListener('click', reset);
+  reset();
+</script>
+</html>

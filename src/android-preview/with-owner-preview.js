@@ -17,7 +17,17 @@ module.exports = config => {
     const destination = path.join(mod.modRequest.platformProjectRoot, 'app/src/main/assets');
     await fs.mkdir(destination, { recursive: true });
     const compressed = await fs.readFile(path.join(__dirname, 'index.html.gz'));
-    await fs.writeFile(path.join(destination, 'bencafe.html'), gunzipSync(compressed));
+    let html = gunzipSync(compressed).toString('utf8');
+    // Keep the new game beside the existing offline games in the packaged preview.
+    const gameList = '...c.games.slice(1),{id:"four-lines"';
+    const gameRoute = 'e==="backgammon"||e==="four-lines"';
+    if (!html.includes(gameList) || !html.includes(gameRoute)) {
+      throw new Error('The BenCafe preview game menu changed. Update the roulette entry points.');
+    }
+    html = html.replace(gameList,
+      '...c.games.slice(1),{id:"russian-roulette",title:"رولت روسی",detail:"بازی شانسی دونفره روی یک دستگاه"},{id:"four-lines"');
+    html = html.replace(gameRoute, gameRoute + '||e==="russian-roulette"');
+    await fs.writeFile(path.join(destination, 'bencafe.html'), html);
     await fs.cp(path.join(__dirname, 'public'), path.join(destination, 'bencafe-web'), { recursive: true });
     return mod;
   }]);
@@ -39,7 +49,7 @@ import android.webkit.WebViewClient
 class MainActivity : Activity() {
   private val assetHost = "appassets.androidplatform.net"
   private val preview = "https://" + assetHost + "/bencafe/"
-  private val gamePages = setOf("/games/backgammon.html", "/games/four-lines.html")
+  private val gamePages = setOf("/games/backgammon.html", "/games/four-lines.html", "/games/russian-roulette.html")
   private val staticPath = Regex("/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+")
   private lateinit var page: WebView
   private var imageResult: ValueCallback<Array<Uri>>? = null
